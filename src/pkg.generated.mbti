@@ -1,0 +1,167 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moongltf"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonimage/raster",
+  "moonbitstack/moonmath",
+}
+
+// Values
+pub fn decode_image(Gltf, Int32) -> @raster.Image raise GltfError
+
+pub fn encode_glb(Gltf) -> Bytes
+
+pub fn load_glb(BytesView) -> Gltf raise GltfError
+
+pub fn load_json(String, bin_chunk? : Bytes?) -> Gltf raise GltfError
+
+pub fn mesh_bounds(Gltf, Int32) -> @moonmath.Aabb3 raise GltfError
+
+pub fn parse_data_uri(String) -> (String, Bytes) raise GltfError
+
+pub fn read_accessor_f32(Gltf, Int32) -> Array[Float] raise GltfError
+
+pub fn read_accessor_u16(Gltf, Int32) -> Array[Int32] raise GltfError
+
+pub fn read_accessor_u32(Gltf, Int32) -> Array[UInt32] raise GltfError
+
+pub fn sample_triangle_glb() -> Bytes
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror GltfError {
+  InvalidMagic(UInt32)
+  UnsupportedVersion(UInt32)
+  Truncated(String)
+  MalformedJson(String)
+  InvalidDataUri(String)
+  InvalidAccessor(String)
+  InvalidImage(String)
+}
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Accessor {
+  buffer_view : Int32?
+  byte_offset : Int32
+  component_type : Int32
+  count : Int32
+  accessor_type : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AnimationChannel {
+  sampler : Int32
+  target_node : Int32?
+  target_path : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AnimationClip {
+  name : String?
+  channels : Array[AnimationChannel]
+  samplers : Array[AnimationSampler]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AnimationSampler {
+  input : Int32
+  output : Int32
+  interpolation : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Asset {
+  version : String
+  generator : String?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct BufferView {
+  buffer : Int32
+  byte_offset : Int32
+  byte_length : Int32
+  byte_stride : Int32?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Gltf {
+  asset : Asset
+  scene : Int32?
+  scenes : Array[Scene]
+  nodes : Array[Node]
+  meshes : Array[Mesh]
+  materials : Array[Material]
+  skins : Array[Skin]
+  animations : Array[AnimationClip]
+  buffer_views : Array[BufferView]
+  accessors : Array[Accessor]
+  images : Array[GltfImage]
+  buffers : Array[Bytes]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct GltfImage {
+  name : String?
+  uri : String?
+  mime_type : String?
+  buffer_view : Int32?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Material {
+  name : String?
+  pbr : PbrMetallicRoughness
+  double_sided : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Mesh {
+  name : String?
+  primitives : Array[Primitive]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Node {
+  name : String?
+  mesh : Int32?
+  skin : Int32?
+  children : Array[Int32]
+  translation : Array[Double]
+  rotation : Array[Double]
+  scale : Array[Double]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PbrMetallicRoughness {
+  base_color_factor : Array[Double]
+  metallic_factor : Double
+  roughness_factor : Double
+  base_color_texture : Int32?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Primitive {
+  attributes : Map[String, Int32]
+  indices : Int32?
+  material : Int32?
+  mode : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Scene {
+  name : String?
+  nodes : Array[Int32]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Skin {
+  name : String?
+  inverse_bind_matrices : Int32?
+  joints : Array[Int32]
+}
+
+// Type aliases
+
+// Traits

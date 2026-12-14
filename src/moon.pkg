@@ -1,0 +1,10 @@
+import {
+  "moonbitstack/moonbase/base64",
+  "moonbitstack/moonimage",
+  "moonbitstack/moonimage/raster",
+  "moonbitstack/moonjson",
+  "moonbitstack/moonmath",
+  "moonbitstack/moonvar/fixed",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/json",
+}
