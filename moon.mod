@@ -1,6 +1,6 @@
 name = "moonbitstack/moongltf"
 
-version = "0.0.1"
+version = "0.1.0"
 
 readme = "README.md"
 
@@ -19,5 +19,5 @@ import {
   "moonbitstack/moonimage@0.3.0",
   "moonbitstack/moonjson@0.5.3",
   "moonbitstack/moonmath@0.4.0",
-  "moonbitstack/moonvar@0.3.3",
+  "moonbitstack/moonvar@0.3.4",
 }

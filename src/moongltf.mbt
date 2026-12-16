@@ -251,7 +251,7 @@ fn json_double_array(
 ///|
 pub fn load_json(
   json_text : String,
-  bin_chunk~ : Bytes? = None,
+  bin_chunk? : Bytes,
 ) -> Gltf raise GltfError {
   let root = @moonjson.loads(json_text[:], @moonjson.strict) catch {
     _ => raise MalformedJson("invalid glTF JSON")
@@ -608,7 +608,7 @@ pub fn load_glb(bs : BytesView) -> Gltf raise GltfError {
       bin_chunk = Some(bs[pos:pos + bin_len].to_owned())
     }
   }
-  load_json(json_text, bin_chunk~)
+  load_json(json_text, bin_chunk?)
 }
 
 ///|

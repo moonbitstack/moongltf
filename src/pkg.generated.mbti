@@ -14,7 +14,7 @@ pub fn encode_glb(Gltf) -> Bytes
 
 pub fn load_glb(BytesView) -> Gltf raise GltfError
 
-pub fn load_json(String, bin_chunk? : Bytes?) -> Gltf raise GltfError
+pub fn load_json(String, bin_chunk? : Bytes) -> Gltf raise GltfError
 
 pub fn mesh_bounds(Gltf, Int32) -> @moonmath.Aabb3 raise GltfError
 

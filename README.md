@@ -14,3 +14,7 @@ test "readme_quick_start" {
   assert_eq(indices, [0, 1, 2])
 }
 ```
+
+## Conformance
+
+glTF 2.0 / GLB binary round-trip, typed accessor decoding, and `src/laws` formal invariants (`moon prove src/laws`) are verified across all 4 targets in the `conformance` CI job.
