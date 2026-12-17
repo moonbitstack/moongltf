@@ -1,0 +1,15 @@
+// The site's engine: moongltf built to JavaScript for the inspector page.
+// Inputs are strings, outputs are JSON documents the page renders.
+import {
+  "moonbitstack/moongltf",
+  "moonbitstack/moonbase/base64",
+  "moonbitstack/moonmath",
+  "moonbitstack/moonvar/fixed",
+  "moonbitlang/core/encoding/utf8",
+}
+
+options(
+  link: { "js": { "format": "esm" } },
+)
+
+pkgtype(kind: "foreign_library")
