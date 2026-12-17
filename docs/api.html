@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>API Reference — moongltf</title>
+  <meta name="description" content="Complete API reference for moongltf: glTF 2.0 and GLB v2 loader, typed accessors, geometry bounds, image decoding and GLB encoding.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M87 32C78 20 69 14 58 12C45 9 31 14 23 25C15 36 13 50 16 62C20 80 34 93 51 96C69 99 88 91 97 77C102 69 104 59 103 50L69 50' fill='none' stroke='%2316b9d9' stroke-width='11' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M64 51L64 79L39 65Z' fill='%23f0502f'/%3E%3Ccircle cx='103' cy='50' r='7' fill='%2316b9d9'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/api.css">
+  <link rel="stylesheet" href="assets/responsive.css">
+  <script src="assets/site.js"></script>
+  <script type="module" src="assets/api.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to sheet</a>
+  <div class="sheet-frame" aria-hidden="true"></div>
+  <div class="rail" aria-hidden="true">MOONGLTF · SHEET 02 · API REFERENCE · SCALE 1:1</div>
+
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="moongltf home">
+      <img src="assets/logo.svg" alt="" width="40" height="40">
+      <span class="brand-text"><span class="brand-name">moongltf</span><span class="brand-sub">glTF 2.0 · drafting office</span></span>
+    </a>
+    <nav class="sheet-index" aria-label="Sheet index">
+      <a href="index.html"><span class="idx">00</span>Home</a>
+      <a href="guide.html"><span class="idx">01</span>Guide</a>
+      <a href="api.html" aria-current="page"><span class="idx">02</span>API</a>
+      <a href="inspector.html"><span class="idx">03</span>Inspector</a>
+      <a class="repo-link" href="https://github.com/moonbitstack/moongltf"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a>
+    </nav>
+    <div class="light-wrap">
+      <button type="button" class="light-toggle" id="light-toggle" aria-expanded="false" aria-controls="light-panel" aria-label="Display settings">
+        <span class="light-dot"></span><span id="light-label">SYSTEM</span>
+      </button>
+      <div class="light-panel" id="light-panel" hidden>
+        <h4>Sheet lighting</h4>
+        <div class="theme-options" role="group" aria-label="Theme">
+          <button type="button" data-theme-choice="system" aria-pressed="true">System</button>
+          <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+          <button type="button" data-theme-choice="scheduled" aria-pressed="false">Sched.</button>
+        </div>
+        <span class="tz-field" id="tz-label">Time zone for scheduled lighting (07:00–19:00)</span>
+        <button type="button" class="tz-button" id="tz-button" aria-expanded="false">UTC</button>
+        <div class="tz-menu" id="tz-menu" role="listbox" aria-label="Time zone" hidden></div>
+        <p class="light-note">Manual choices hold while you move between sheets in this visit. A reload returns to the system preference.</p>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="sheet">
+    <header class="page-head">
+      <div>
+        <span class="eyebrow">Sheet 02 · API reference</span>
+        <h1>Every public<br>part, drawn.</h1>
+        <p class="page-lead">Generated from the interface files and the <code>///</code> comments beside each declaration. Every function, type, field and error variant published by the module appears here exactly as the compiler sees it.</p>
+      </div>
+      <div class="head-meta"><b>Generated from pkg.generated.mbti</b>packages: moongltf · moongltf/laws<br>entries: <span data-stat="functions">15</span> functions · <span data-stat="types">16</span> types</div>
+    </header>
+
+    <div class="api-layout">
+      <nav class="api-index side-scroll" aria-label="API index">
+        <label for="api-filter" style="position:absolute;left:-9999px">Filter API entries</label>
+        <input class="api-filter" id="api-filter" type="search" placeholder="Filter entries…" autocomplete="off" spellcheck="false">
+        <div id="api-nav">
+<div class="api-group" data-pkg="moongltf">
+<h2><span>moongltf</span><small>10 fn · 16 ty</small></h2>
+<h3>Values</h3><ul class="api-list">
+<li><a href="#moongltf-decode_image" data-name="decode_image"><span class="k">fn</span>decode_image</a></li>
+<li><a href="#moongltf-encode_glb" data-name="encode_glb"><span class="k">fn</span>encode_glb</a></li>
+<li><a href="#moongltf-load_glb" data-name="load_glb"><span class="k">fn</span>load_glb</a></li>
+<li><a href="#moongltf-load_json" data-name="load_json"><span class="k">fn</span>load_json</a></li>
+<li><a href="#moongltf-mesh_bounds" data-name="mesh_bounds"><span class="k">fn</span>mesh_bounds</a></li>
+<li><a href="#moongltf-parse_data_uri" data-name="parse_data_uri"><span class="k">fn</span>parse_data_uri</a></li>
+<li><a href="#moongltf-read_accessor_f32" data-name="read_accessor_f32"><span class="k">fn</span>read_accessor_f32</a></li>
+<li><a href="#moongltf-read_accessor_u16" data-name="read_accessor_u16"><span class="k">fn</span>read_accessor_u16</a></li>
+<li><a href="#moongltf-read_accessor_u32" data-name="read_accessor_u32"><span class="k">fn</span>read_accessor_u32</a></li>
+<li><a href="#moongltf-sample_triangle_glb" data-name="sample_triangle_glb"><span class="k">fn</span>sample_triangle_glb</a></li>
+</ul>
+<h3>Types &amp; errors</h3><ul class="api-list">
+<li><a href="#moongltf-accessor" data-name="Accessor"><span class="k">ty</span>Accessor</a></li>
+<li><a href="#moongltf-animationchannel" data-name="AnimationChannel"><span class="k">ty</span>AnimationChannel</a></li>
+<li><a href="#moongltf-animationclip" data-name="AnimationClip"><span class="k">ty</span>AnimationClip</a></li>
+<li><a href="#moongltf-animationsampler" data-name="AnimationSampler"><span class="k">ty</span>AnimationSampler</a></li>
+<li><a href="#moongltf-asset" data-name="Asset"><span class="k">ty</span>Asset</a></li>
+<li><a href="#moongltf-bufferview" data-name="BufferView"><span class="k">ty</span>BufferView</a></li>
+<li><a href="#moongltf-gltf" data-name="Gltf"><span class="k">ty</span>Gltf</a></li>
+<li><a href="#moongltf-gltferror" data-name="GltfError"><span class="k">err</span>GltfError</a></li>
+<li><a href="#moongltf-gltfimage" data-name="GltfImage"><span class="k">ty</span>GltfImage</a></li>
+<li><a href="#moongltf-material" data-name="Material"><span class="k">ty</span>Material</a></li>
+<li><a href="#moongltf-mesh" data-name="Mesh"><span class="k">ty</span>Mesh</a></li>
+<li><a href="#moongltf-node" data-name="Node"><span class="k">ty</span>Node</a></li>
+<li><a href="#moongltf-pbrmetallicroughness" data-name="PbrMetallicRoughness"><span class="k">ty</span>PbrMetallicRoughness</a></li>
+<li><a href="#moongltf-primitive" data-name="Primitive"><span class="k">ty</span>Primitive</a></li>
+<li><a href="#moongltf-scene" data-name="Scene"><span class="k">ty</span>Scene</a></li>
+<li><a href="#moongltf-skin" data-name="Skin"><span class="k">ty</span>Skin</a></li>
+</ul>
+</div>
+<div class="api-group" data-pkg="laws">
+<h2><span>laws</span><small>5 fn · 0 ty</small></h2>
+<h3>Values</h3><ul class="api-list">
+<li><a href="#laws-law_accessor_span" data-name="law_accessor_span"><span class="k">fn</span>law_accessor_span</a></li>
+<li><a href="#laws-law_glb_align4" data-name="law_glb_align4"><span class="k">fn</span>law_glb_align4</a></li>
+<li><a href="#laws-law_glb_header_len" data-name="law_glb_header_len"><span class="k">fn</span>law_glb_header_len</a></li>
+<li><a href="#laws-law_glb_total_len" data-name="law_glb_total_len"><span class="k">fn</span>law_glb_total_len</a></li>
+<li><a href="#laws-law_pbr_clamp" data-name="law_pbr_clamp"><span class="k">fn</span>law_pbr_clamp</a></li>
+</ul>
+</div>
+        </div>
+        <p class="api-empty" id="api-empty" hidden>No entry matches that filter.</p>
+      </nav>
+      <div class="api-body" id="api-body">
+<section class="api-pkg" data-pkg="moongltf" id="moongltf-pkg">
+<div class="pkg-head"><h2>moongltf</h2><span class="pkg-route">module moonbitstack/moongltf</span></div>
+<p class="pkg-intro">Parse glTF 2.0 JSON and GLB v2 containers into typed records, read typed accessors over their buffers, and encode a document back to GLB.</p>
+<article class="api-entry" id="moongltf-decode_image" data-name="decode_image">
+<h3><span class="kind">fn</span>decode_image</h3>
+<pre class="sig">pub fn decode_image(Gltf, Int32) -&gt; @raster.Image raise GltfError</pre>
+<div class="api-doc"><p>Decode the raster image stored in <code>images[image_index]</code>.</p><p>The payload is taken from the image's <code>data:</code> URI or, when the URI is absent, from the bufferView it names, and then decoded through the raster decoder. External file URIs and out-of-range indices raise <code>InvalidImage</code>.</p></div>
+</article>
+<article class="api-entry" id="moongltf-encode_glb" data-name="encode_glb">
+<h3><span class="kind">fn</span>encode_glb</h3>
+<pre class="sig">pub fn encode_glb(Gltf) -&gt; Bytes</pre>
+<div class="api-doc"><p>Encode a parsed document as a GLB v2 container.</p><p>The JSON chunk carries the asset, scenes, nodes with their transforms, meshes, materials, skins, animations, bufferViews, accessors and images. The first buffer is written as the BIN chunk; any further non-empty buffers are embedded as base64 <code>data:</code> URIs so the container stays self-contained.</p></div>
+</article>
+<article class="api-entry" id="moongltf-load_glb" data-name="load_glb">
+<h3><span class="kind">fn</span>load_glb</h3>
+<pre class="sig">pub fn load_glb(BytesView) -&gt; Gltf raise GltfError</pre>
+<div class="api-doc"><p>Parse a GLB v2 binary container.</p><p>The 12-byte header must carry the <code>glTF</code> magic, version 2 and a total length within the input. The JSON chunk is decoded as glTF JSON; the optional BIN chunk becomes buffer 0 when no <code>uri</code> is given.</p></div>
+</article>
+<article class="api-entry" id="moongltf-load_json" data-name="load_json">
+<h3><span class="kind">fn</span>load_json</h3>
+<pre class="sig">pub fn load_json(String, bin_chunk? : Bytes) -&gt; Gltf raise GltfError</pre>
+<div class="api-doc"><p>Parse the JSON text of a glTF 2.0 asset.</p><p><code>bin_chunk</code> supplies the binary payload for a buffer with no <code>uri</code>; it is what <code>load_glb</code> passes for the GLB BIN chunk. Buffers with a base64 <code>data:</code> URI are decoded inline.</p></div>
+</article>
+<article class="api-entry" id="moongltf-mesh_bounds" data-name="mesh_bounds">
+<h3><span class="kind">fn</span>mesh_bounds</h3>
+<pre class="sig">pub fn mesh_bounds(Gltf, Int32) -&gt; @moonmath.Aabb3 raise GltfError</pre>
+<div class="api-doc"><p>Compute the axis-aligned bounding box of every <code>POSITION</code> attribute in a mesh.</p><p>A mesh with no position data yields the zero box anchored at the origin.</p></div>
+</article>
+<article class="api-entry" id="moongltf-parse_data_uri" data-name="parse_data_uri">
+<h3><span class="kind">fn</span>parse_data_uri</h3>
+<pre class="sig">pub fn parse_data_uri(String) -&gt; (String, Bytes) raise GltfError</pre>
+<div class="api-doc"><p>Decode a <code>data:</code> URI carrying a base64 payload into its media type and bytes.</p><p>Only <code>;base64</code> data URIs are accepted; other encodings raise <code>InvalidDataUri</code>.</p></div>
+</article>
+<article class="api-entry" id="moongltf-read_accessor_f32" data-name="read_accessor_f32">
+<h3><span class="kind">fn</span>read_accessor_f32</h3>
+<pre class="sig">pub fn read_accessor_f32(Gltf, Int32) -&gt; Array[Float] raise GltfError</pre>
+<div class="api-doc"><p>Read an accessor as a flat array of <code>Float</code> components.</p><p>Integer component types are widened to <code>Float</code>; <code>FLOAT</code> values are copied verbatim. Values are stored row-major element by element, so a <code>VEC3</code> accessor with three elements yields nine floats.</p></div>
+</article>
+<article class="api-entry" id="moongltf-read_accessor_u16" data-name="read_accessor_u16">
+<h3><span class="kind">fn</span>read_accessor_u16</h3>
+<pre class="sig">pub fn read_accessor_u16(Gltf, Int32) -&gt; Array[Int32] raise GltfError</pre>
+<div class="api-doc"><p>Read an accessor of 8-bit or 16-bit unsigned integers as <code>Int32</code> values.</p><p><code>UNSIGNED_BYTE</code> (<code>5121</code>) and <code>UNSIGNED_SHORT</code> (<code>5123</code>) component types are accepted; other component types raise <code>InvalidAccessor</code>.</p></div>
+</article>
+<article class="api-entry" id="moongltf-read_accessor_u32" data-name="read_accessor_u32">
+<h3><span class="kind">fn</span>read_accessor_u32</h3>
+<pre class="sig">pub fn read_accessor_u32(Gltf, Int32) -&gt; Array[UInt32] raise GltfError</pre>
+<div class="api-doc"><p>Read an accessor of unsigned integers of 8, 16 or 32 bits as <code>UInt32</code>.</p><p><code>UNSIGNED_BYTE</code> (<code>5121</code>), <code>UNSIGNED_SHORT</code> (<code>5123</code>) and <code>UNSIGNED_INT</code> (<code>5125</code>) component types are accepted; other component types raise <code>InvalidAccessor</code>.</p></div>
+</article>
+<article class="api-entry" id="moongltf-sample_triangle_glb" data-name="sample_triangle_glb">
+<h3><span class="kind">fn</span>sample_triangle_glb</h3>
+<pre class="sig">pub fn sample_triangle_glb() -&gt; Bytes</pre>
+<div class="api-doc"><p>Build a small self-contained GLB asset: one triangle with PBR material, a skin and a single rotation animation channel.</p><p>The payload is produced by <code>encode_glb</code> from an in-memory document, so it exercises the full encoder and parser path on every target.</p></div>
+</article>
+<article class="api-entry" id="moongltf-accessor" data-name="Accessor">
+<h3><span class="kind">struct</span>Accessor</h3>
+<pre class="sig">pub(all) struct Accessor {
+  buffer_view : Int32?
+  byte_offset : Int32
+  component_type : Int32
+  count : Int32
+  accessor_type : String
+}</pre>
+<div class="api-doc"><p>A typed view over a bufferView.</p></div>
+<ul class="api-fields">
+<li><b>buffer_view : Int32?</b><span>BufferView holding the storage, when present.</span></li>
+<li><b>byte_offset : Int32</b><span>Byte offset inside the bufferView.</span></li>
+<li><b>component_type : Int32</b><span>glTF component type code, such as <code>5126</code> for <code>FLOAT</code>.</span></li>
+<li><b>count : Int32</b><span>Number of elements in the accessor.</span></li>
+<li><b>accessor_type : String</b><span>Element shape: <code>SCALAR</code>, <code>VEC2</code>, <code>VEC3</code>, <code>VEC4</code>, <code>MAT2</code>, <code>MAT3</code> or <code>MAT4</code>.</span></li>
+</ul>
+<div class="api-doc"><p>Derives <code>Eq, Debug</code>.</p></div>
+</article>
+<article class="api-entry" id="moongltf-animationchannel" data-name="AnimationChannel">
+<h3><span class="kind">struct</span>AnimationChannel</h3>
+<pre class="sig">pub(all) struct AnimationChannel {
+  sampler : Int32
+  target_node : Int32?
+  target_path : String
+}</pre>
+<div class="api-doc"><p>A channel routing one animation sampler to a node property.</p></div>
+<ul class="api-fields">
+<li><b>sampler : Int32</b><span>Index into the owning clip's <code>samplers</code>.</span></li>
+<li><b>target_node : Int32?</b><span>Node whose property is animated.</span></li>
+<li><b>target_path : String</b><span>Animated property: <code>translation</code>, <code>rotation</code>, <code>scale</code> or <code>weights</code>.</span></li>
+</ul>
+<div class="api-doc"><p>Derives <code>Eq, Debug</code>.</p></div>
+</article>
+<article class="api-entry" id="moongltf-animationclip" data-name="AnimationClip">
+<h3><span class="kind">struct</span>AnimationClip</h3>
+<pre class="sig">pub(all) struct AnimationClip {
+  name : String?
+  channels : Array[AnimationChannel]
+  samplers : Array[AnimationSampler]
+}</pre>
+<div class="api-doc"><p>A collection of animation channels and their samplers.</p></div>
+<ul class="api-fields">
+<li><b>name : String?</b><span>Optional display name.</span></li>
+<li><b>channels : Array[AnimationChannel]</b><span>Channels that drive node properties.</span></li>
+<li><b>samplers : Array[AnimationSampler]</b><span>Samplers referenced by the channels.</span></li>
+</ul>
+<div class="api-doc"><p>Derives <code>Eq, Debug</code>.</p></div>
+</article>
+<article class="api-entry" id="moongltf-animationsampler" data-name="AnimationSampler">
+<h3><span class="kind">struct</span>AnimationSampler</h3>
+<pre class="sig">pub(all) struct AnimationSampler {
+  input : Int32
+  output : Int32
+  interpolation : String
+}</pre>
+<div class="api-doc"><p>A sampler pairing keyframe times with output values.</p></div>
+<ul class="api-fields">
+<li><b>input : Int32</b><span>Accessor holding the keyframe times in seconds.</span></li>
+<li><b>output : Int32</b><span>Accessor holding the animated values.</span></li>
+<li><b>interpolation : String</b><span>Interpolation rule: <code>LINEAR</code>, <code>STEP</code> or <code>CUBICSPLINE</code>.</span></li>
+</ul>
+<div class="api-doc"><p>Derives <code>Eq, Debug</code>.</p></div>
+</article>
+<article class="api-entry" id="moongltf-asset" data-name="Asset">
+<h3><span class="kind">struct</span>Asset</h3>
+<pre class="sig">pub(all) struct Asset {
+  version : String
+  generator : String?
+}</pre>
+<div class="api-doc"><p>Metadata from the top-level <code>asset</code> object.</p></div>
+<ul class="api-fields">
+<li><b>version : String</b><span>The glTF specification version the asset was authored against.</span></li>
+<li><b>generator : String?</b><span>The tool that wrote the asset, when recorded.</span></li>
+</ul>
+<div class="api-doc"><p>Derives <code>Eq, Debug</code>.</p></div>
+</article>
+<article class="api-entry" id="moongltf-bufferview" data-name="BufferView">
+<h3><span class="kind">struct</span>BufferView</h3>
+<pre class="sig">pub(all) struct BufferView {
+  buffer : Int32
+  byte_offset : Int32
+  byte_length : Int32
+  byte_stride : Int32?
+}</pre>
+<div class="api-doc"><p>A slice of one binary buffer.</p></div>
+<ul class="api-fields">
+<li><b>buffer : Int32</b><span>Index of the backing buffer.</span></li>
+<li><b>byte_offset : Int32</b><span>Byte offset from the start of the buffer.</span></li>
+<li><b>byte_length : Int32</b><span>Length of the slice in bytes.</span></li>
+<li><b>byte_stride : Int32?</b><span>Optional byte stride between consecutive elements.</span></li>
+</ul>
+<div class="api-doc"><p>Derives <code>Eq, Debug</code>.</p></div>
+</article>
+<article class="api-entry" id="moongltf-gltf" data-name="Gltf">
+<h3><span class="kind">struct</span>Gltf</h3>
+<pre class="sig">pub(all) struct Gltf {
+  asset : Asset
+  scene : Int32?
+  scenes : Array[Scene]
+  nodes : Array[Node]
+  meshes : Array[Mesh]
+  materials : Array[Material]
+  skins : Array[Skin]
+  animations : Array[AnimationClip]
+  buffer_views : Array[BufferView]
+  accessors : Array[Accessor]
+  images : Array[GltfImage]
+  buffers : Array[Bytes]
+}</pre>
+<div class="api-doc"><p>A parsed glTF 2.0 document, together with its decoded buffer payloads.</p></div>
+<ul class="api-fields">
+<li><b>asset : Asset</b><span>Asset metadata.</span></li>
+<li><b>scene : Int32?</b><span>Index of the default scene in <code>scenes</code>.</span></li>
+<li><b>scenes : Array[Scene]</b><span>Scenes defined by the document.</span></li>
+<li><b>nodes : Array[Node]</b><span>Nodes of the scene graph.</span></li>
+<li><b>meshes : Array[Mesh]</b><span>Meshes and their primitives.</span></li>
+<li><b>materials : Array[Material]</b><span>Materials.</span></li>
+<li><b>skins : Array[Skin]</b><span>Skins.</span></li>
+<li><b>animations : Array[AnimationClip]</b><span>Animation clips.</span></li>
+<li><b>buffer_views : Array[BufferView]</b><span>Buffer slices.</span></li>
+<li><b>accessors : Array[Accessor]</b><span>Typed accessors.</span></li>
+<li><b>images : Array[GltfImage]</b><span>Images.</span></li>
+<li><b>buffers : Array[Bytes]</b><span>Decoded binary buffers; buffer 0 carries the GLB BIN chunk when present.</span></li>
+</ul>
+<div class="api-doc"><p>Derives <code>Eq, Debug</code>.</p></div>
+</article>
+<article class="api-entry" id="moongltf-gltferror" data-name="GltfError">
+<h3><span class="kind">error</span>GltfError</h3>
+<pre class="sig">pub(all) suberror GltfError {
+  InvalidMagic(UInt32)
+  UnsupportedVersion(UInt32)
+  Truncated(String)
+  MalformedJson(String)
+  InvalidDataUri(String)
+  InvalidAccessor(String)
+  InvalidImage(String)
+}</pre>
+<div class="api-doc"><p>What can go wrong while framing, parsing or reading a glTF 2.0 asset.</p></div>
+<ul class="api-fields">
+<li><b>InvalidMagic(UInt32)</b><span>The GLB header did not start with the ASCII magic <code>glTF</code>.</span></li>
+<li><b>UnsupportedVersion(UInt32)</b><span>The GLB container version is not 2.</span></li>
+<li><b>Truncated(String)</b><span>The input ended before the declared structure was complete.</span></li>
+<li><b>MalformedJson(String)</b><span>The JSON payload of a glTF document or GLB chunk is not valid JSON.</span></li>
+<li><b>InvalidDataUri(String)</b><span>A <code>data:</code> URI is not base64-encoded or carries an invalid payload.</span></li>
+<li><b>InvalidAccessor(String)</b><span>An accessor index, bufferView or buffer is missing, out of range or short.</span></li>
+<li><b>InvalidImage(String)</b><span>An image has no usable payload or is not a recognised raster format.</span></li>
+</ul>
+<div class="api-doc"><p>Derives <code>Eq, Debug</code>.</p></div>
+</article>
+<article class="api-entry" id="moongltf-gltfimage" data-name="GltfImage">
+<h3><span class="kind">struct</span>GltfImage</h3>
+<pre class="sig">pub(all) struct GltfImage {
+  name : String?
+  uri : String?
+  mime_type : String?
+  buffer_view : Int32?
+}</pre>
+<div class="api-doc"><p>An image referenced by URI, by bufferView or by an embedded data URI.</p></div>
+<ul class="api-fields">
+<li><b>name : String?</b><span>Optional display name.</span></li>
+<li><b>uri : String?</b><span>External URI or <code>data:</code> URI holding the encoded image.</span></li>
+<li><b>mime_type : String?</b><span>Media type of the image, for example <code>image/png</code>.</span></li>
+<li><b>buffer_view : Int32?</b><span>BufferView holding the encoded image bytes.</span></li>
+</ul>
+<div class="api-doc"><p>Derives <code>Eq, Debug</code>.</p></div>
+</article>
+<article class="api-entry" id="moongltf-material" data-name="Material">
+<h3><span class="kind">struct</span>Material</h3>
+<pre class="sig">pub(all) struct Material {
+  name : String?
+  pbr : PbrMetallicRoughness
+  double_sided : Bool
+}</pre>
+<div class="api-doc"><p>A material definition.</p></div>
+<ul class="api-fields">
+<li><b>name : String?</b><span>Optional display name.</span></li>
+<li><b>pbr : PbrMetallicRoughness</b><span>Core metallic-roughness parameters.</span></li>
+<li><b>double_sided : Bool</b><span>Whether back faces are rendered as well.</span></li>
+</ul>
+<div class="api-doc"><p>Derives <code>Eq, Debug</code>.</p></div>
+</article>
+<article class="api-entry" id="moongltf-mesh" data-name="Mesh">
+<h3><span class="kind">struct</span>Mesh</h3>
+<pre class="sig">pub(all) struct Mesh {
+  name : String?
+  primitives : Array[Primitive]
+}</pre>
+<div class="api-doc"><p>A renderable mesh made of one or more primitives.</p></div>
+<ul class="api-fields">
+<li><b>name : String?</b><span>Optional display name.</span></li>
+<li><b>primitives : Array[Primitive]</b><span>The primitives that make up the mesh.</span></li>
+</ul>
+<div class="api-doc"><p>Derives <code>Eq, Debug</code>.</p></div>
+</article>
+<article class="api-entry" id="moongltf-node" data-name="Node">
+<h3><span class="kind">struct</span>Node</h3>
+<pre class="sig">pub(all) struct Node {
+  name : String?
+  mesh : Int32?
+  skin : Int32?
+  children : Array[Int32]
+  translation : Array[Double]
+  rotation : Array[Double]
+  scale : Array[Double]
+}</pre>
+<div class="api-doc"><p>One entry of the node hierarchy, with its local transform.</p></div>
+<ul class="api-fields">
+<li><b>name : String?</b><span>Optional display name.</span></li>
+<li><b>mesh : Int32?</b><span>Index of the mesh this node instances.</span></li>
+<li><b>skin : Int32?</b><span>Index of the skin deforming this node's mesh.</span></li>
+<li><b>children : Array[Int32]</b><span>Indices of child nodes.</span></li>
+<li><b>translation : Array[Double]</b><span>Local translation as <code>[x, y, z]</code>; defaults to the zero vector.</span></li>
+<li><b>rotation : Array[Double]</b><span>Local rotation quaternion as <code>[x, y, z, w]</code>; defaults to identity.</span></li>
+<li><b>scale : Array[Double]</b><span>Local scale as <code>[x, y, z]</code>; defaults to <code>[1, 1, 1]</code>.</span></li>
+</ul>
+<div class="api-doc"><p>Derives <code>Eq, Debug</code>.</p></div>
+</article>
+<article class="api-entry" id="moongltf-pbrmetallicroughness" data-name="PbrMetallicRoughness">
+<h3><span class="kind">struct</span>PbrMetallicRoughness</h3>
+<pre class="sig">pub(all) struct PbrMetallicRoughness {
+  base_color_factor : Array[Double]
+  metallic_factor : Double
+  roughness_factor : Double
+  base_color_texture : Int32?
+}</pre>
+<div class="api-doc"><p>The metallic-roughness parameter block of the core PBR material model.</p></div>
+<ul class="api-fields">
+<li><b>base_color_factor : Array[Double]</b><span>Linear RGBA base colour factor; defaults to opaque white.</span></li>
+<li><b>metallic_factor : Double</b><span>Metalness in <code>[0, 1]</code>; defaults to <code>1.0</code>.</span></li>
+<li><b>roughness_factor : Double</b><span>Perceptual roughness in <code>[0, 1]</code>; defaults to <code>1.0</code>.</span></li>
+<li><b>base_color_texture : Int32?</b><span>Index of the base colour texture, when bound.</span></li>
+</ul>
+<div class="api-doc"><p>Derives <code>Eq, Debug</code>.</p></div>
+</article>
+<article class="api-entry" id="moongltf-primitive" data-name="Primitive">
+<h3><span class="kind">struct</span>Primitive</h3>
+<pre class="sig">pub(all) struct Primitive {
+  attributes : Map[String, Int32]
+  indices : Int32?
+  material : Int32?
+  mode : Int32
+}</pre>
+<div class="api-doc"><p>One drawing primitive of a mesh: attributes, optional indices and topology.</p></div>
+<ul class="api-fields">
+<li><b>attributes : Map[String, Int32]</b><span>Semantic name to accessor index, such as <code>POSITION</code> or <code>NORMAL</code>.</span></li>
+<li><b>indices : Int32?</b><span>Accessor holding the index buffer, when indexed drawing is used.</span></li>
+<li><b>material : Int32?</b><span>Material index applied to this primitive.</span></li>
+<li><b>mode : Int32</b><span>Topology mode; <code>4</code> is <code>TRIANGLES</code>, the glTF default.</span></li>
+</ul>
+<div class="api-doc"><p>Derives <code>Eq, Debug</code>.</p></div>
+</article>
+<article class="api-entry" id="moongltf-scene" data-name="Scene">
+<h3><span class="kind">struct</span>Scene</h3>
+<pre class="sig">pub(all) struct Scene {
+  name : String?
+  nodes : Array[Int32]
+}</pre>
+<div class="api-doc"><p>A named root node list inside a scene.</p></div>
+<ul class="api-fields">
+<li><b>name : String?</b><span>Optional display name.</span></li>
+<li><b>nodes : Array[Int32]</b><span>Indices of the root nodes, in draw order.</span></li>
+</ul>
+<div class="api-doc"><p>Derives <code>Eq, Debug</code>.</p></div>
+</article>
+<article class="api-entry" id="moongltf-skin" data-name="Skin">
+<h3><span class="kind">struct</span>Skin</h3>
+<pre class="sig">pub(all) struct Skin {
+  name : String?
+  inverse_bind_matrices : Int32?
+  joints : Array[Int32]
+}</pre>
+<div class="api-doc"><p>A skin binding glTF nodes to a skeleton of joint nodes.</p></div>
+<ul class="api-fields">
+<li><b>name : String?</b><span>Optional display name.</span></li>
+<li><b>inverse_bind_matrices : Int32?</b><span>Accessor holding the inverse bind matrices, one <code>MAT4</code> per joint.</span></li>
+<li><b>joints : Array[Int32]</b><span>Node indices that form the joints of the skin.</span></li>
+</ul>
+<div class="api-doc"><p>Derives <code>Eq, Debug</code>.</p></div>
+</article>
+</section>
+<section class="api-pkg" data-pkg="laws" id="laws-pkg">
+<div class="pkg-head"><h2>laws</h2><span class="pkg-route">module moonbitstack/moongltf/laws</span></div>
+<p class="pkg-intro">Formal invariants for chunk alignment, total length, accessor spans and PBR clamping, checked by <code>moon prove</code>.</p>
+<article class="api-entry" id="laws-law_accessor_span" data-name="law_accessor_span">
+<h3><span class="kind">fn</span>law_accessor_span</h3>
+<pre class="sig">pub fn law_accessor_span(Int32, Int32, Int32) -&gt; Bool</pre>
+<div class="api-doc"><p>Accessor byte span is bounded below by its starting offset.</p></div>
+</article>
+<article class="api-entry" id="laws-law_glb_align4" data-name="law_glb_align4">
+<h3><span class="kind">fn</span>law_glb_align4</h3>
+<pre class="sig">pub fn law_glb_align4(Int32) -&gt; Bool</pre>
+<div class="api-doc"><p>4-byte GLB chunk padding never shrinks and is always 4-byte aligned.</p></div>
+</article>
+<article class="api-entry" id="laws-law_glb_header_len" data-name="law_glb_header_len">
+<h3><span class="kind">fn</span>law_glb_header_len</h3>
+<pre class="sig">pub fn law_glb_header_len(Int32) -&gt; Bool</pre>
+<div class="api-doc"><p>GLB v2 header is exactly 12 bytes (magic + version + total_length).</p></div>
+</article>
+<article class="api-entry" id="laws-law_glb_total_len" data-name="law_glb_total_len">
+<h3><span class="kind">fn</span>law_glb_total_len</h3>
+<pre class="sig">pub fn law_glb_total_len(Int32, Int32) -&gt; Bool</pre>
+<div class="api-doc"><p>GLB total byte length bounds header + JSON chunk + optional BIN chunk.</p></div>
+</article>
+<article class="api-entry" id="laws-law_pbr_clamp" data-name="law_pbr_clamp">
+<h3><span class="kind">fn</span>law_pbr_clamp</h3>
+<pre class="sig">pub fn law_pbr_clamp(Int32) -&gt; Int32</pre>
+<div class="api-doc"><p>PBR scalar clamp stays within [0, 1000] millis.</p></div>
+</article>
+</section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="sheet-foot sheet">
+    <div class="title-block">
+      <div class="tb-cell tb-brand"><img src="assets/logo.svg" alt="" width="28" height="28"><span><span class="tb-key">Project</span><span class="tb-val">moongltf</span></span></div>
+      <div class="tb-cell"><span class="tb-key">Drawing</span><span class="tb-val">Interface schedule</span></div>
+      <div class="tb-cell"><span class="tb-key">Sheet</span><span class="tb-val">02 / 04</span></div>
+      <div class="tb-cell"><span class="tb-key">Rev</span><span class="tb-val" data-stat="version">0.1.1</span></div>
+      <div class="tb-cell"><span class="tb-key">Scale</span><span class="tb-val">1 : 1</span></div>
+      <div class="tb-cell tb-cell-links"><span class="tb-key">Index</span><span class="tb-links"><a href="index.html">Home</a><a href="guide.html">Guide</a><a href="api.html">API</a><a href="inspector.html">Inspector</a><a href="https://github.com/moonbitstack/moongltf">GitHub</a></span></div>
+    </div>
+    <div class="foot-line"><span>Apache-2.0 · built with MoonBit</span><span>Generated from source on every docs build.</span></div>
+  </footer>
+</body>
+</html>

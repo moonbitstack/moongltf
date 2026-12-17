@@ -1,0 +1,230 @@
+/* moongltf — responsive layout and reduced motion */
+/* Responsive */
+@media (width <= 1160px) {
+  .insp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .insp-col.center {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+}
+@media (width <= 1020px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding-top: 38px;
+  }
+  .cap-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .guide-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+  .toc {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 18px;
+  }
+  .toc-title {
+    grid-column: 1 / -1;
+  }
+  .api-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+  .api-index {
+    position: static;
+    max-height: 320px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line-strong);
+    padding: 0 0 10px;
+  }
+  .title-block {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .tb-cell-links {
+    grid-column: 1 / -1;
+  }
+}
+@media (width <= 900px) {
+  .rail {
+    display: none;
+  }
+  .topbar {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    padding: 8px 16px 0;
+    min-height: 0;
+  }
+  .brand {
+    order: 0;
+  }
+  .light-wrap {
+    order: 1;
+    margin-left: auto;
+  }
+  .sheet-index {
+    order: 2;
+    flex: 1 0 100%;
+    margin-left: 0;
+    overflow: visible;
+    justify-content: flex-start;
+    border-top: 1px solid var(--line);
+    padding: 0;
+  }
+  .sheet-index a {
+    padding: 8px 8px 7px;
+    font-size: 10px;
+  }
+  .sheet-index a .idx {
+    display: none;
+  }
+  .sheet-index .repo-link {
+    margin-left: auto;
+    padding: 5px 7px;
+  }
+  .sheet-frame {
+    display: none;
+  }
+  .sheet {
+    padding: 0 16px;
+  }
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .section-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .page-head {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 30px;
+  }
+  .page-head .head-meta {
+    text-align: left;
+    white-space: normal;
+  }
+  .spec-readout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cap-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .title-block {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tb-cell:first-child {
+    grid-column: 1 / -1;
+  }
+  .tb-cell-links {
+    grid-column: 1 / -1;
+  }
+}
+@media (width <= 720px) {
+  .insp-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .insp-col.left {
+    order: 1;
+  }
+  .insp-col.center {
+    order: 0;
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .insp-col.right {
+    order: 2;
+  }
+  .asset-tabs {
+    flex: 1 1 100%;
+  }
+  .asset-tab {
+    flex: 1 1 30%;
+    min-width: 0;
+    padding: 7px 8px 6px;
+  }
+  .toc {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stat-band {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stat:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .stat:nth-child(4) {
+    border-top: 1px solid var(--line);
+  }
+  .hero h1 {
+    font-size: clamp(46px, 14vw, 78px);
+  }
+  .api-fields li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1px;
+  }
+  .kv {
+    grid-template-columns: 82px minmax(0, 1fr);
+  }
+  .mat-head {
+    grid-template-columns: 46px minmax(0, 1fr);
+  }
+  .mat-ball {
+    width: 46px;
+    height: 46px;
+  }
+  .brand-name {
+    font-size: 20px;
+  }
+  .brand-sub {
+    display: none;
+  }
+  .brand img {
+    width: 34px;
+    height: 34px;
+  }
+  .light-panel {
+    right: -2px;
+    width: min(300px, calc(100vw - 32px));
+  }
+  .page-head h1 {
+    font-size: clamp(42px, 13vw, 64px);
+  }
+}
+@media (width <= 420px) {
+  .sheet-index a {
+    padding: 7px 6px 6px;
+    font-size: 9.5px;
+    letter-spacing: 0.04em;
+  }
+  .sheet-index .repo-link span {
+    display: none;
+  }
+  .title-block {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tb-cell:first-child {
+    grid-column: auto;
+  }
+  .hero-actions .btn {
+    flex: 1 1 100%;
+  }
+  .copy-row {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

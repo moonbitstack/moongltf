@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>moongltf — glTF 2.0 &amp; GLB drafting sheet</title>
+  <meta name="description" content="moongltf parses glTF 2.0 JSON and GLB v2 containers into typed scenes, nodes, meshes, PBR materials, skins and animation clips in MoonBit.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M87 32C78 20 69 14 58 12C45 9 31 14 23 25C15 36 13 50 16 62C20 80 34 93 51 96C69 99 88 91 97 77C102 69 104 59 103 50L69 50' fill='none' stroke='%2316b9d9' stroke-width='11' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M64 51L64 79L39 65Z' fill='%23f0502f'/%3E%3Ccircle cx='103' cy='50' r='7' fill='%2316b9d9'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/home.css">
+  <link rel="stylesheet" href="assets/responsive.css">
+  <script src="assets/site.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to sheet</a>
+  <div class="sheet-frame" aria-hidden="true"></div>
+  <div class="rail" aria-hidden="true">MOONGLTF · SHEET 00 · GLTF 2.0 / GLB V2 · SCALE 1:1</div>
+
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="moongltf home">
+      <img src="assets/logo.svg" alt="" width="40" height="40">
+      <span class="brand-text"><span class="brand-name">moongltf</span><span class="brand-sub">glTF 2.0 · drafting office</span></span>
+    </a>
+    <nav class="sheet-index" aria-label="Sheet index">
+      <a href="index.html" aria-current="page"><span class="idx">00</span>Home</a>
+      <a href="guide.html"><span class="idx">01</span>Guide</a>
+      <a href="api.html"><span class="idx">02</span>API</a>
+      <a href="inspector.html"><span class="idx">03</span>Inspector</a>
+      <a class="repo-link" href="https://github.com/moonbitstack/moongltf"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a>
+    </nav>
+    <div class="light-wrap">
+      <button type="button" class="light-toggle" id="light-toggle" aria-expanded="false" aria-controls="light-panel" aria-label="Display settings">
+        <span class="light-dot"></span><span id="light-label">SYSTEM</span>
+      </button>
+      <div class="light-panel" id="light-panel" hidden>
+        <h4>Sheet lighting</h4>
+        <div class="theme-options" role="group" aria-label="Theme">
+          <button type="button" data-theme-choice="system" aria-pressed="true">System</button>
+          <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+          <button type="button" data-theme-choice="scheduled" aria-pressed="false">Sched.</button>
+        </div>
+        <span class="tz-field" id="tz-label">Time zone for scheduled lighting (07:00–19:00)</span>
+        <button type="button" class="tz-button" id="tz-button" aria-expanded="false">UTC</button>
+        <div class="tz-menu" id="tz-menu" role="listbox" aria-label="Time zone" hidden></div>
+        <p class="light-note">Manual choices hold while you move between sheets in this visit. A reload returns to the system preference.</p>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="sheet">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <span class="eyebrow">Sheet 00 · glTF 2.0 / GLB v2 asset loader</span>
+        <h1 id="hero-title">Read <span class="thin">glTF 2.0</span><br>and GLB <span class="hot">to the byte.</span></h1>
+        <p class="hero-lede">moongltf parses glTF 2.0 JSON and GLB v2 containers into typed scenes, nodes, meshes, PBR materials, skins and animation clips — then hands you the raw buffers through typed accessors.</p>
+        <div class="hero-actions">
+          <a class="btn btn--solid" href="inspector.html">Open the inspector <span aria-hidden="true">→</span></a>
+          <a class="btn" href="guide.html">Read the guide</a>
+        </div>
+        <div class="copy-row"><span><code id="install-cmd">moon add moonbitstack/moongltf</code></span><button type="button" class="copy-btn" data-copy="#install-cmd">COPY</button></div>
+        <div class="stat-band" aria-label="Library measures">
+          <div class="stat"><span class="num" data-stat="functions">15</span><span class="lbl">Public functions<br>api + laws</span></div>
+          <div class="stat"><span class="num" data-stat="types">16</span><span class="lbl">Public types<br>structs &amp; error</span></div>
+          <div class="stat"><span class="num" data-stat="goals">5</span><span class="lbl">Proved invariants<br>moon prove</span></div>
+          <div class="stat"><span class="num" data-stat="packages">2</span><span class="lbl">Packages<br>moongltf + laws</span></div>
+        </div>
+      </div>
+
+      <aside class="plate hero-plate" aria-label="Live parse of built-in samples">
+        <div class="plate-head">
+          <span class="plate-title">Live specimen</span>
+          <span class="plate-tag">Fig. 1 · engine in browser</span>
+        </div>
+        <div class="spec-tabs" id="home-tabs" role="group" aria-label="Built-in sample"></div>
+        <div class="spec-view">
+          <canvas id="home-canvas" aria-label="Wireframe preview of the parsed sample"></canvas>
+        </div>
+        <div class="spec-readout" id="home-readout" aria-live="polite"></div>
+        <p class="spec-msg" id="home-msg">Booting the compiled engine…</p>
+        <div class="spec-foot">
+          <span class="spec-dot" id="home-dot"></span>
+          <span id="home-source">moongltf → JavaScript</span>
+          <a href="inspector.html">Full inspector →</a>
+        </div>
+      </aside>
+    </section>
+
+    <section class="home-section" aria-labelledby="cap-title">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">01 · Capability schedule</span>
+          <h2 id="cap-title">Everything the container carries.</h2>
+        </div>
+        <p>One pass reads the binary framing, the JSON document and every buffer slice, and keeps the result in plain MoonBit records.</p>
+      </div>
+      <div class="cap-grid">
+        <article class="cap">
+          <div class="cap-key"><span>Item A</span><span class="stamp">Framing</span></div>
+          <h3>Binary GLB framing</h3>
+          <p>Reads the 12-byte header, JSON chunk and optional BIN chunk, enforces magic, version and declared lengths, and surfaces each failure as a typed <code>GltfError</code>.</p>
+          <div class="cap-graphic">0x46546C67 · 12 B header · JSON · BIN · 4-byte alignment</div>
+        </article>
+        <article class="cap">
+          <div class="cap-key"><span>Item B</span><span class="stamp">Buffers</span></div>
+          <h3>Typed accessors</h3>
+          <p>Reads <code>SCALAR</code> through <code>MAT4</code> with byte offsets and strides. Every integer component type widens to <code>Float</code>, while unsigned reads return <code>Int32</code> or <code>UInt32</code>.</p>
+          <div class="cap-graphic">f32 · i8 · u8 · i16 · u16 · u32 · strided views</div>
+        </article>
+        <article class="cap">
+          <div class="cap-key"><span>Item C</span><span class="stamp">Graph</span></div>
+          <h3>Scene graph</h3>
+          <p>Scenes, nodes, child indices and local translation, rotation quaternion and scale — with the glTF defaults already in place when a property is omitted.</p>
+          <div class="cap-graphic">scene → nodes[] → children[] → mesh / skin</div>
+        </article>
+        <article class="cap">
+          <div class="cap-key"><span>Item D</span><span class="stamp">Optics</span></div>
+          <h3>PBR materials</h3>
+          <p>Metallic-roughness factors clamped to <code>[0, 1]</code> at full double precision, base colour RGBA, texture indices and the <code>doubleSided</code> flag.</p>
+          <div class="cap-graphic">baseColorFactor · metallicFactor · roughnessFactor</div>
+        </article>
+        <article class="cap">
+          <div class="cap-key"><span>Item E</span><span class="stamp">Rig</span></div>
+          <h3>Skins &amp; animation clips</h3>
+          <p>Joint lists, inverse-bind accessors, animation channels, sampler inputs and outputs with their interpolation mode — keyframes read through the same accessors.</p>
+          <div class="cap-graphic">skin.joints[] · channel → sampler → keyframes</div>
+        </article>
+        <article class="cap">
+          <div class="cap-key"><span>Item F</span><span class="stamp">Export</span></div>
+          <h3>GLB encoding</h3>
+          <p>Turns a parsed document back into a self-contained GLB v2 file: node transforms, materials, images, extra buffers as data URIs and padded chunks.</p>
+          <div class="cap-graphic">encode_glb(gltf) → aligned GLB v2 bytes</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="home-section" aria-labelledby="flow-title">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">02 · Data flow</span>
+          <h2 id="flow-title">From container to typed model.</h2>
+        </div>
+        <p>A single pass over the bytes produces one <code>Gltf</code> record; readers and the encoder work from that record without touching the container again.</p>
+      </div>
+      <div class="plate figure-plate">
+        <svg class="draft-svg" viewBox="0 0 1120 352" role="img" aria-label="Diagram: GLB header, JSON chunk and BIN chunk feed load_glb and load_json to produce a Gltf record, which read accessors, mesh bounds, decode_image and encode_glb consume.">
+          <rect x="32" y="52" width="130" height="62" fill="none" stroke="currentColor"/>
+          <rect x="162" y="52" width="500" height="62" fill="none" stroke="currentColor"/>
+          <rect x="662" y="52" width="426" height="62" fill="none" stroke="currentColor"/>
+          <line x1="162" y1="52" x2="162" y2="114" stroke="currentColor"/>
+          <line x1="662" y1="52" x2="662" y2="114" stroke="currentColor"/>
+          <text class="title" x="44" y="78">GLB header</text>
+          <text class="small" x="44" y="98">magic · v2 · length · 12 B</text>
+          <text class="title" x="176" y="78">JSON chunk</text>
+          <text class="small" x="176" y="98">asset · scenes · nodes · meshes · materials · accessors</text>
+          <text class="title" x="676" y="78">BIN chunk</text>
+          <text class="small" x="676" y="98">buffer[0] payload · padded to 4-byte boundary</text>
+          <line x1="32" y1="138" x2="1088" y2="138" stroke="currentColor"/>
+          <line x1="32" y1="132" x2="32" y2="144" stroke="currentColor"/>
+          <line x1="162" y1="132" x2="162" y2="144" stroke="currentColor"/>
+          <line x1="662" y1="132" x2="662" y2="144" stroke="currentColor"/>
+          <line x1="1088" y1="132" x2="1088" y2="144" stroke="currentColor"/>
+          <text class="small" x="36" y="156">offset 0</text>
+          <text class="small" x="168" y="156">offset 12</text>
+          <text class="small" x="652" y="156" text-anchor="end">offset 20 + jsonLen</text>
+          <text class="small" x="1084" y="156" text-anchor="end">offset totalLen</text>
+          <path d="M32 114 V 174 H 1088 V 114" fill="none" stroke="currentColor" stroke-dasharray="3 5"/>
+          <line x1="200" y1="174" x2="200" y2="200" stroke="currentColor"/>
+          <line x1="560" y1="174" x2="560" y2="200" stroke="currentColor"/>
+          <line x1="920" y1="174" x2="920" y2="200" stroke="currentColor"/>
+          <rect x="32" y="200" width="336" height="86" fill="none" stroke="currentColor"/>
+          <text class="title" x="46" y="224">01 · Frame &amp; decode</text>
+          <text x="46" y="244">load_glb(bs)</text>
+          <text x="46" y="260">load_json(text, bin_chunk?)</text>
+          <text x="46" y="276">parse_data_uri · decode_image</text>
+          <rect x="392" y="200" width="336" height="86" fill="none" stroke="currentColor" class="acc"/>
+          <text class="title" x="406" y="224">02 · Gltf record</text>
+          <text x="406" y="244">scenes · nodes · meshes</text>
+          <text x="406" y="260">materials · skins · animations</text>
+          <text x="406" y="276">buffer_views · accessors · buffers</text>
+          <rect x="752" y="200" width="336" height="86" fill="none" stroke="currentColor"/>
+          <text class="title" x="766" y="224">03 · Read &amp; write</text>
+          <text x="766" y="244">read_accessor_f32 / u16 / u32</text>
+          <text x="766" y="260">mesh_bounds(gltf, mesh)</text>
+          <text x="766" y="276">encode_glb(gltf) → GLB v2 bytes</text>
+          <line x1="368" y1="243" x2="384" y2="243" stroke="currentColor"/>
+          <path d="M388 243 l-7 -4 v8 z" fill="currentColor"/>
+          <line x1="728" y1="243" x2="744" y2="243" stroke="currentColor"/>
+          <path d="M748 243 l-7 -4 v8 z" fill="currentColor"/>
+          <path d="M76 40 H 104 M76 36 V 44 M104 36 V 44" stroke="currentColor"/>
+          <text class="small" x="112" y="44">container anatomy · measured in bytes</text>
+          <text class="small" x="32" y="322">Out-of-range accessors, bad data URIs and malformed chunks raise GltfError;</text>
+          <text class="small" x="32" y="338">otherwise no field is silently dropped, and defaults follow the glTF 2.0 specification.</text>
+        </svg>
+        <div class="figure-cap"><span>Fig. 2 · read path and write path</span><span>Solid edges carry typed values</span></div>
+      </div>
+    </section>
+
+    <section class="home-section" aria-labelledby="quick-title">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">03 · Quick start</span>
+          <h2 id="quick-title">Load a triangle in six lines.</h2>
+        </div>
+        <p>The sample builder encodes a real GLB in memory, so this snippet exercises the encoder, the container reader and typed accessors together.</p>
+      </div>
+      <div class="split">
+        <figure class="detail">
+          <figcaption><span>Detail A · Load and measure</span></figcaption>
+          <pre data-lang="mbt"><code>let glb = @moongltf.sample_triangle_glb()
+let gltf = @moongltf.load_glb(glb[:])
+let positions = @moongltf.read_accessor_f32(gltf, 0)
+let indices = @moongltf.read_accessor_u16(gltf, 1)
+let bounds = @moongltf.mesh_bounds(gltf, 0)
+assert_eq(gltf.asset.version, "2.0")
+assert_eq(positions.length(), 9)
+assert_eq(indices, [0, 1, 2])
+assert_eq(bounds.max.x, 1.0)</code></pre>
+        </figure>
+        <div>
+          <pre class="output">gltf.asset.version      = 2.0
+gltf.asset.generator    = Some(moongltf)
+gltf.meshes.length()    = 1
+positions.length()      = 9
+positions               = [0, 0, 0, 1, 0, 0, 0, 1, 0]
+indices                 = [0, 1, 2]
+bounds.min              = (0, 0, 0)
+bounds.max              = (1, 1, 0)</pre>
+          <div class="plate" style="margin-top:16px">
+            <div class="plate-head"><span class="plate-title">API at a glance</span><span class="plate-tag">Root package + laws</span></div>
+            <table class="spec">
+              <tr><th>Task</th><th>Entry points</th></tr>
+              <tr><td>Load</td><td><code>load_glb</code>, <code>load_json</code>, <code>parse_data_uri</code>, <code>decode_image</code></td></tr>
+              <tr><td>Read</td><td><code>read_accessor_f32</code>, <code>read_accessor_u16</code>, <code>read_accessor_u32</code>, <code>mesh_bounds</code></td></tr>
+              <tr><td>Write</td><td><code>encode_glb</code>, <code>sample_triangle_glb</code></td></tr>
+            </table>
+            <p style="margin:12px 0 0;font-size:13px;color:var(--ink-soft)">See the <a href="api.html">complete API reference</a> for every field, type and error variant.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sheet-foot sheet">
+    <div class="title-block">
+      <div class="tb-cell tb-brand"><img src="assets/logo.svg" alt="" width="28" height="28"><span><span class="tb-key">Project</span><span class="tb-val">moongltf</span></span></div>
+      <div class="tb-cell"><span class="tb-key">Drawing</span><span class="tb-val">glTF 2.0 / GLB loader</span></div>
+      <div class="tb-cell"><span class="tb-key">Sheet</span><span class="tb-val">00 / 04</span></div>
+      <div class="tb-cell"><span class="tb-key">Rev</span><span class="tb-val" data-stat="version">0.1.1</span></div>
+      <div class="tb-cell"><span class="tb-key">Scale</span><span class="tb-val">1 : 1</span></div>
+      <div class="tb-cell tb-cell-links"><span class="tb-key">Index</span><span class="tb-links"><a href="index.html">Home</a><a href="guide.html">Guide</a><a href="api.html">API</a><a href="inspector.html">Inspector</a><a href="https://github.com/moonbitstack/moongltf">GitHub</a></span></div>
+    </div>
+    <div class="foot-line"><span>Apache-2.0 · built with MoonBit</span><span>Bytes in, scene graph out.</span></div>
+  </footer>
+
+  <script type="module" src="assets/home.js"></script>
+</body>
+</html>

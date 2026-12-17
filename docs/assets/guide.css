@@ -1,0 +1,113 @@
+/* moongltf — guide: contents rail and prose */
+/* Guide */
+.guide-layout {
+  display: grid;
+  grid-template-columns: 214px minmax(0, 1fr);
+  gap: 38px;
+  align-items: start;
+  padding: 26px 0 54px;
+}
+.toc {
+  position: sticky;
+  top: calc(var(--head-h) + 18px);
+  border-top: 2px solid var(--ink);
+  padding-top: 12px;
+}
+.toc-title {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 8px;
+}
+.toc a {
+  display: flex;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.45;
+  text-decoration: none;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.toc a span {
+  color: var(--accent);
+  flex: none;
+}
+.toc a:hover {
+  color: var(--ink);
+}
+.prose {
+  min-width: 0;
+}
+.prose > section {
+  padding-top: 28px;
+  margin-top: 26px;
+  border-top: 1px solid var(--line-strong);
+  scroll-margin-top: calc(var(--head-h) + 16px);
+}
+.prose > section:first-child {
+  padding-top: 0;
+  margin-top: 0;
+  border-top: 0;
+}
+.prose h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-size: clamp(30px, 3.8vw, 44px);
+  line-height: 0.9;
+  letter-spacing: 0.02em;
+  margin-bottom: 12px;
+}
+.prose h2 .n {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  flex: none;
+}
+.prose p,
+.prose li {
+  color: var(--ink-soft);
+  max-width: 72ch;
+}
+.prose strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.25em;
+  margin: 0 0 1em;
+}
+.prose li {
+  margin-bottom: 0.35em;
+}
+.prose code {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  padding: 1px 5px;
+}
+.prose .detail code,
+.prose .output {
+  background: transparent;
+}
+.prose .detail code {
+  background: transparent;
+  padding: 0;
+  color: var(--code-ink);
+}
+.inline-note {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-faint);
+  letter-spacing: 0.03em;
+}
+.guide-figure {
+  margin: 18px 0;
+}

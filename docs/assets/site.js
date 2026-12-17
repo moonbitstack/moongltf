@@ -1,0 +1,411 @@
+/* moongltf — shared sheet behaviour: lighting, time zone, copy, selection guard. */
+(function () {
+  "use strict";
+
+  var THEME_KEY = "moongltf-theme";
+  var TZ_KEY = "moongltf-tz";
+  var root = document.documentElement;
+  var listeners = [];
+
+  function safeGet(key) {
+    try {
+      return window.sessionStorage.getItem(key);
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function safeSet(key, value) {
+    try {
+      window.sessionStorage.setItem(key, value);
+    } catch (err) {
+      /* storage can be unavailable under file:// or private policies */
+    }
+  }
+
+  function safeRemove(key) {
+    try {
+      window.sessionStorage.removeItem(key);
+    } catch (err) {
+      /* ignore */
+    }
+  }
+
+  function navigationType() {
+    try {
+      var entries = performance.getEntriesByType("navigation");
+      if (entries && entries.length && entries[0].type) {
+        return entries[0].type;
+      }
+    } catch (err) {
+      /* older engines */
+    }
+    return "navigate";
+  }
+
+  if (navigationType() === "reload") {
+    safeRemove(THEME_KEY);
+    safeRemove(TZ_KEY);
+  }
+
+  function localZone() {
+    try {
+      return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+    } catch (err) {
+      return "UTC";
+    }
+  }
+
+  function getZone() {
+    return safeGet(TZ_KEY) || localZone();
+  }
+
+  function zoneHour(zone) {
+    try {
+      var parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: zone,
+        hour: "2-digit",
+        hourCycle: "h23"
+      }).formatToParts(new Date());
+      for (var i = 0; i < parts.length; i++) {
+        if (parts[i].type === "hour") {
+          return parseInt(parts[i].value, 10);
+        }
+      }
+    } catch (err) {
+      return new Date().getHours();
+    }
+    return new Date().getHours();
+  }
+
+  function resolveTheme(mode, zone) {
+    if (mode === "light" || mode === "dark") {
+      return mode;
+    }
+    if (mode === "scheduled") {
+      var hour = zoneHour(zone);
+      return hour >= 7 && hour < 19 ? "light" : "dark";
+    }
+    var prefersDark = false;
+    try {
+      prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    } catch (err) {
+      prefersDark = false;
+    }
+    return prefersDark ? "dark" : "light";
+  }
+
+  function getMode() {
+    return safeGet(THEME_KEY) || "system";
+  }
+
+  function applyTheme() {
+    var mode = getMode();
+    var zone = getZone();
+    var resolved = resolveTheme(mode, zone);
+    root.setAttribute("data-theme", resolved);
+    root.setAttribute("data-theme-mode", mode);
+    root.setAttribute("data-tz", zone);
+    for (var i = 0; i < listeners.length; i++) {
+      listeners[i](mode, zone, resolved);
+    }
+  }
+
+  function setMode(mode) {
+    if (mode === "system") {
+      safeSet(THEME_KEY, mode);
+    } else {
+      safeSet(THEME_KEY, mode);
+    }
+    applyTheme();
+  }
+
+  function setZone(zone) {
+    safeSet(TZ_KEY, zone);
+    applyTheme();
+  }
+
+  applyTheme();
+
+  try {
+    var media = window.matchMedia("(prefers-color-scheme: dark)");
+    var onMedia = function () {
+      if (getMode() === "system") {
+        applyTheme();
+      }
+    };
+    if (media.addEventListener) {
+      media.addEventListener("change", onMedia);
+    } else if (media.addListener) {
+      media.addListener(onMedia);
+    }
+  } catch (err) {
+    /* matchMedia not available */
+  }
+
+  window.setInterval(function () {
+    if (getMode() === "scheduled") {
+      applyTheme();
+    }
+  }, 30000);
+
+  function ready(fn) {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", fn);
+    } else {
+      fn();
+    }
+  }
+
+  ready(function () {
+    var toggle = document.getElementById("light-toggle");
+    var panel = document.getElementById("light-panel");
+    var label = document.getElementById("light-label");
+    var choices = Array.prototype.slice.call(document.querySelectorAll("[data-theme-choice]"));
+    var tzButton = document.getElementById("tz-button");
+    var tzMenu = document.getElementById("tz-menu");
+
+    function paintControls(mode, zone) {
+      choices.forEach(function (btn) {
+        var on = btn.getAttribute("data-theme-choice") === mode;
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      if (tzButton) {
+        tzButton.textContent = zone;
+        tzButton.setAttribute("aria-expanded", tzMenu && !tzMenu.hidden ? "true" : "false");
+      }
+      if (label) {
+        label.textContent = mode === "system" ? "SYSTEM" : mode.toUpperCase();
+      }
+      if (toggle) {
+        toggle.setAttribute("aria-label", "Display settings: " + mode + ", " + zone);
+      }
+      if (tzMenu) {
+        var options = tzMenu.querySelectorAll("[role='option']");
+        for (var i = 0; i < options.length; i++) {
+          options[i].setAttribute("aria-selected", options[i].getAttribute("data-zone") === zone ? "true" : "false");
+        }
+      }
+    }
+
+    listeners.push(paintControls);
+
+    function closePanel() {
+      if (panel) {
+        panel.hidden = true;
+      }
+      if (toggle) {
+        toggle.setAttribute("aria-expanded", "false");
+      }
+    }
+
+    if (toggle && panel) {
+      toggle.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        var open = panel.hidden;
+        panel.hidden = !open;
+        toggle.setAttribute("aria-expanded", open ? "true" : "false");
+        paintControls(getMode(), getZone());
+      });
+      panel.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+      });
+      document.addEventListener("click", function () {
+        if (!panel.hidden && !(tzMenu && !tzMenu.hidden)) {
+          closePanel();
+        }
+      });
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") {
+          if (tzMenu && !tzMenu.hidden) {
+            tzMenu.hidden = true;
+            paintControls(getMode(), getZone());
+          } else if (!panel.hidden) {
+            closePanel();
+          }
+        }
+      });
+    }
+
+    choices.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setMode(btn.getAttribute("data-theme-choice"));
+        paintControls(getMode(), getZone());
+      });
+    });
+
+    if (tzButton && tzMenu) {
+      var zones = [];
+      try {
+        zones = Intl.supportedValuesOf("timeZone");
+      } catch (err) {
+        zones = [];
+      }
+      var current = getZone();
+      var local = localZone();
+      var unique = [local];
+      if (unique.indexOf("UTC") === -1) {
+        unique.push("UTC");
+      }
+      if (zones.length) {
+        zones.forEach(function (z) {
+          if (unique.indexOf(z) === -1) {
+            unique.push(z);
+          }
+        });
+      }
+      if (unique.indexOf(current) === -1) {
+        unique.unshift(current);
+      }
+      unique.forEach(function (zone) {
+        var item = document.createElement("button");
+        item.type = "button";
+        item.setAttribute("role", "option");
+        item.setAttribute("data-zone", zone);
+        item.textContent = zone === local && zone === current ? zone + " (local)" : zone;
+        item.addEventListener("click", function () {
+          setZone(zone);
+          tzMenu.hidden = true;
+          paintControls(getMode(), getZone());
+        });
+        tzMenu.appendChild(item);
+      });
+      tzButton.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        var open = tzMenu.hidden;
+        tzMenu.hidden = !open;
+        tzButton.setAttribute("aria-expanded", open ? "true" : "false");
+        paintControls(getMode(), getZone());
+        if (open) {
+          var selected = tzMenu.querySelector("[aria-selected='true']");
+          if (selected) {
+            selected.scrollIntoView({ block: "center" });
+          }
+        }
+      });
+    }
+
+    paintControls(getMode(), getZone());
+
+    /* Page scrollbar: thumb hidden at the top, visible after leaving it. */
+    var mark = function () {
+      root.classList.toggle("at-top", window.scrollY === 0);
+    };
+    window.addEventListener("scroll", mark, { passive: true });
+    mark();
+
+    /* No drag ghosts for media, links or canvases. */
+    document.addEventListener("dragstart", function (ev) {
+      var target = ev.target;
+      if (target && target.closest && target.closest("img, svg, canvas, a")) {
+        ev.preventDefault();
+      }
+    });
+
+    /* Keep Ctrl/Cmd+A inside text fields and, when a code selection started, inside that block. */
+    document.addEventListener("keydown", function (ev) {
+      if (!(ev.ctrlKey || ev.metaKey) || ev.altKey) {
+        return;
+      }
+      if ((ev.key || "").toLowerCase() !== "a") {
+        return;
+      }
+      var active = document.activeElement;
+      var tag = active && active.tagName ? active.tagName.toLowerCase() : "";
+      if (tag === "input" || tag === "textarea" || (active && active.isContentEditable)) {
+        return;
+      }
+      ev.preventDefault();
+      var sel = window.getSelection ? window.getSelection() : null;
+      var anchor = sel && sel.anchorNode;
+      if (anchor && anchor.nodeType === 3) {
+        anchor = anchor.parentElement;
+      }
+      var pre = anchor && anchor.closest ? anchor.closest("pre") : null;
+      if (pre) {
+        var range = document.createRange();
+        range.selectNodeContents(pre);
+        sel.removeAllRanges();
+        sel.addRange(range);
+      } else if (sel) {
+        sel.removeAllRanges();
+      }
+    });
+
+    /* Copy controls for code plates and inline command rows. */
+    function copyText(text, button) {
+      var done = function () {
+        var previous = button.getAttribute("data-label") || button.textContent;
+        button.setAttribute("data-label", previous);
+        button.textContent = "COPIED";
+        window.setTimeout(function () {
+          button.textContent = previous;
+        }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () {
+          fallbackCopy(text);
+          done();
+        });
+      } else {
+        fallbackCopy(text);
+        done();
+      }
+    }
+
+    function fallbackCopy(text) {
+      var area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.left = "-9999px";
+      document.body.appendChild(area);
+      area.select();
+      try {
+        document.execCommand("copy");
+      } catch (err) {
+        /* ignore */
+      }
+      document.body.removeChild(area);
+    }
+
+    var figures = document.querySelectorAll("figure.detail");
+    Array.prototype.forEach.call(figures, function (fig) {
+      var cap = fig.querySelector("figcaption");
+      var pre = fig.querySelector("pre");
+      if (!cap || !pre || cap.querySelector(".copy-btn")) {
+        return;
+      }
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "copy-btn";
+      btn.textContent = "COPY";
+      btn.addEventListener("click", function () {
+        copyText(pre.innerText.replace(/\n$/, ""), btn);
+      });
+      cap.appendChild(btn);
+    });
+
+    var copyRows = document.querySelectorAll("[data-copy]");
+    Array.prototype.forEach.call(copyRows, function (btn) {
+      btn.addEventListener("click", function () {
+        var selector = btn.getAttribute("data-copy");
+        var source = selector ? document.querySelector(selector) : null;
+        if (source) {
+          copyText(source.textContent, btn);
+        }
+      });
+    });
+  });
+
+  window.moongltfTheme = {
+    getMode: getMode,
+    getZone: getZone,
+    setMode: setMode,
+    setZone: setZone,
+    onChange: function (fn) {
+      listeners.push(fn);
+      fn(getMode(), getZone(), root.getAttribute("data-theme"));
+    }
+  };
+})();
