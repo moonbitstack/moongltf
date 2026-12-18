@@ -33,9 +33,9 @@
   }
 
   var MARK_SRC = {
-    a1: "assets/logo.svg",
-    a2: "assets/logo-a2.svg",
-    c0: "assets/logo-c0.svg"
+    a1: { light: "assets/logo.svg", dark: "assets/logo-dark.svg" },
+    a2: { light: "assets/logo-a2.svg", dark: "assets/logo-a2-dark.svg" },
+    c0: { light: "assets/logo-c0.svg", dark: "assets/logo-c0-dark.svg" }
   };
   var MARK_ICONS = {
     a1: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' role='img' aria-label='moongltf'%3E %3Crect x='5.5' y='5.5' width='109' height='109' rx='24' fill='%23f6efdd'/%3E %3Cg stroke='%23f6efdd' stroke-width='3.4' stroke-linejoin='round'%3E %3Cpolygon points='60,13 25,54.5 25,80' fill='%2314395f'/%3E %3Cpolygon points='60,13 25,80 71,73.5' fill='%23247ba0'/%3E %3Cpolygon points='60,13 71,73.5 95,60' fill='%2314808c'/%3E %3Cpolygon points='71,73.5 95,60 60,107' fill='%23a03620'/%3E %3Cpolygon points='71,73.5 60,107 25,80' fill='%23c4432a'/%3E %3C/g%3E %3Crect x='5.5' y='5.5' width='109' height='109' rx='24' fill='none' stroke='%2314395f' stroke-width='4.5'/%3E %3C/svg%3E",
@@ -66,18 +66,26 @@
 
   function applyBrandMark() {
     var mark = pickBrandMark();
-    if (mark === "a1") {
-      return;
-    }
-    var marks = document.querySelectorAll('img[src="assets/logo.svg"]');
+    var night = root.getAttribute("data-theme") === "dark";
+    var src = MARK_SRC[mark][night ? "dark" : "light"];
+    var marks = document.querySelectorAll('img[src^="assets/logo"]');
     Array.prototype.forEach.call(marks, function (img) {
-      img.setAttribute("src", MARK_SRC[mark]);
+      if (img.getAttribute("src") !== src) {
+        img.setAttribute("src", src);
+      }
     });
     var link = document.querySelector('link[rel="icon"]');
     if (link) {
-      link.setAttribute("href", MARK_ICONS[mark]);
+      var icon = MARK_ICONS[mark];
+      if (link.getAttribute("href") !== icon) {
+        link.setAttribute("href", icon);
+      }
     }
   }
+
+  listeners.push(function () {
+    applyBrandMark();
+  });
 
   function navigationType() {
     try {

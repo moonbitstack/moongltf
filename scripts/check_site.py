@@ -34,6 +34,9 @@ REQUIRED = [
     "docs/assets/logo.svg",
     "docs/assets/logo-a2.svg",
     "docs/assets/logo-c0.svg",
+    "docs/assets/logo-dark.svg",
+    "docs/assets/logo-a2-dark.svg",
+    "docs/assets/logo-c0-dark.svg",
     "docs/engine/moongltf.js",
     "docs/skills/moongltf/SKILL.md",
     "README.md",
@@ -281,6 +284,9 @@ def check_js():
         "moongltf-mark",
         "logo-a2.svg",
         "logo-c0.svg",
+        "logo-dark.svg",
+        "logo-a2-dark.svg",
+        "logo-c0-dark.svg",
         "pickBrandMark",
         "applyBrandMark",
     ]:
@@ -312,6 +318,17 @@ def check_logo_and_readme():
     ok(cube.lstrip().startswith("<svg") and "viewBox=" in cube, "logo-c0.svg: must be an SVG mark")
     ok(cube.count("<polygon") == 3, "logo-c0.svg: expected the clean three-face cube")
     ok("<image" not in cube and "<text" not in cube, "logo-c0.svg: must be a pure vector mark")
+    for night, polys in [
+        ("docs/assets/logo-dark.svg", 5),
+        ("docs/assets/logo-a2-dark.svg", 5),
+        ("docs/assets/logo-c0-dark.svg", 3),
+    ]:
+        mark = read(night)
+        ok(mark.lstrip().startswith("<svg") and "viewBox=" in mark, f"{night.split('/')[-1]}: must be an SVG mark")
+        ok(mark.count("<polygon") == polys, f"{night.split('/')[-1]}: expected {polys} facets")
+        ok("<image" not in mark and "<text" not in mark, f"{night.split('/')[-1]}: must be a pure vector mark")
+        ok('rx="23"' not in mark, f"{night.split('/')[-1]}: night mark must sit transparent without the paper plate")
+        ok(mark.count("mask") >= 2, f"{night.split('/')[-1]}: expected a transparent gap mask")
     readme = read("README.md")
     ok("docs/assets/logo.svg" in readme, "README.md: missing logo reference")
     for target in [

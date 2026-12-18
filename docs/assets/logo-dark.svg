@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="moongltf — faceted crystal, night">
+  <defs>
+    <mask id="night-gap-a1">
+      <rect width="120" height="120" fill="#fff"/>
+      <path d="M60 13L25 80M60 13L71 73.5M71 73.5L95 60M71 73.5L60 107M71 73.5L25 80" fill="none" stroke="#000" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+    </mask>
+  </defs>
+  <g mask="url(#night-gap-a1)">
+    <polygon points="60,13 25,54.5 25,80" fill="#d9efff"/>
+    <polygon points="60,13 25,80 71,73.5" fill="#94d6ff"/>
+    <polygon points="60,13 71,73.5 95,60" fill="#63e3d1"/>
+    <polygon points="71,73.5 95,60 60,107" fill="#c9553a"/>
+    <polygon points="71,73.5 60,107 25,80" fill="#ff8561"/>
+  </g>
+</svg>
