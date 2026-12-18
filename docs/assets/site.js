@@ -4,6 +4,7 @@
 
   var THEME_KEY = "moongltf-theme";
   var TZ_KEY = "moongltf-tz";
+  var MARK_KEY = "moongltf-mark";
   var root = document.documentElement;
   var listeners = [];
 
@@ -31,6 +32,53 @@
     }
   }
 
+  var MARK_SRC = {
+    a1: "assets/logo.svg",
+    a2: "assets/logo-a2.svg",
+    c0: "assets/logo-c0.svg"
+  };
+  var MARK_ICONS = {
+    a1: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' role='img' aria-label='moongltf'%3E %3Crect x='5.5' y='5.5' width='109' height='109' rx='24' fill='%23f6efdd'/%3E %3Cg stroke='%23f6efdd' stroke-width='3.4' stroke-linejoin='round'%3E %3Cpolygon points='60,13 25,54.5 25,80' fill='%2314395f'/%3E %3Cpolygon points='60,13 25,80 71,73.5' fill='%23247ba0'/%3E %3Cpolygon points='60,13 71,73.5 95,60' fill='%2314808c'/%3E %3Cpolygon points='71,73.5 95,60 60,107' fill='%23a03620'/%3E %3Cpolygon points='71,73.5 60,107 25,80' fill='%23c4432a'/%3E %3C/g%3E %3Crect x='5.5' y='5.5' width='109' height='109' rx='24' fill='none' stroke='%2314395f' stroke-width='4.5'/%3E %3C/svg%3E",
+    a2: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' role='img' aria-label='moongltf'%3E %3Crect x='5.5' y='5.5' width='109' height='109' rx='24' fill='%23f6efdd'/%3E %3Cpolygon points='60,13 25,54.5 25,80' fill='%2314395f' fill-opacity='.25'/%3E %3Cpolygon points='60,13 25,80 71,73.5' fill='%23247ba0' fill-opacity='.25'/%3E %3Cpolygon points='60,13 71,73.5 95,60' fill='%2314808c' fill-opacity='.25'/%3E %3Cpolygon points='71,73.5 95,60 60,107' fill='%23a03620' fill-opacity='.25'/%3E %3Cpolygon points='71,73.5 60,107 25,80' fill='%23c4432a' fill-opacity='.25'/%3E %3Cg fill='none' stroke='%2314395f' stroke-width='5' stroke-linecap='round'%3E %3Cpath d='M60 13L25 80M60 13L71 73.5M71 73.5L95 60M71 73.5L60 107M71 73.5L25 80'/%3E %3C/g%3E %3Cpath d='M60 13L95 60L60 107L25 80L25 54.5Z' fill='none' stroke='%2314395f' stroke-width='6.8' stroke-linejoin='round' stroke-linecap='round'/%3E %3Crect x='5.5' y='5.5' width='109' height='109' rx='24' fill='none' stroke='%2314395f' stroke-width='4.5'/%3E %3C/svg%3E",
+    c0: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' role='img' aria-label='moongltf'%3E %3Crect x='5.5' y='5.5' width='109' height='109' rx='24' fill='%23f6efdd' stroke='%2314395f' stroke-width='4.5'/%3E %3Cpolygon points='60,18.43 95.62,39 60,59.57 24.38,39' fill='%2314808c'/%3E %3Cpolygon points='23.14,41.14 58.76,61.72 58.76,102.86 23.14,82.28' fill='%23247ba0'/%3E %3Cpolygon points='61.24,61.72 96.86,41.14 96.86,82.28 61.24,102.86' fill='%23c4432a'/%3E %3C/svg%3E"
+  };
+  var MARK_ODDS = { a1: 0.5, a2: 0.25, c0: 0.25 };
+
+  function pickBrandMark() {
+    var requested = null;
+    try {
+      requested = new URLSearchParams(window.location.search).get("mark");
+    } catch (err) {
+      requested = null;
+    }
+    if (requested === "a1" || requested === "a2" || requested === "c0") {
+      return requested;
+    }
+    var stored = safeGet(MARK_KEY);
+    if (stored === "a1" || stored === "a2" || stored === "c0") {
+      return stored;
+    }
+    var roll = Math.random();
+    var mark = roll < MARK_ODDS.a1 ? "a1" : roll < MARK_ODDS.a1 + MARK_ODDS.a2 ? "a2" : "c0";
+    safeSet(MARK_KEY, mark);
+    return mark;
+  }
+
+  function applyBrandMark() {
+    var mark = pickBrandMark();
+    if (mark === "a1") {
+      return;
+    }
+    var marks = document.querySelectorAll('img[src="assets/logo.svg"]');
+    Array.prototype.forEach.call(marks, function (img) {
+      img.setAttribute("src", MARK_SRC[mark]);
+    });
+    var link = document.querySelector('link[rel="icon"]');
+    if (link) {
+      link.setAttribute("href", MARK_ICONS[mark]);
+    }
+  }
+
   function navigationType() {
     try {
       var entries = performance.getEntriesByType("navigation");
@@ -46,6 +94,7 @@
   if (navigationType() === "reload") {
     safeRemove(THEME_KEY);
     safeRemove(TZ_KEY);
+    safeRemove(MARK_KEY);
   }
 
   function localZone() {
@@ -221,6 +270,7 @@
   }
 
   ready(function () {
+    applyBrandMark();
     initCodeHighlight();
     initReveal();
     var toggle = document.getElementById("light-toggle");

@@ -32,6 +32,8 @@ REQUIRED = [
     "docs/assets/inspector.js",
     "docs/assets/api.js",
     "docs/assets/logo.svg",
+    "docs/assets/logo-a2.svg",
+    "docs/assets/logo-c0.svg",
     "docs/engine/moongltf.js",
     "docs/skills/moongltf/SKILL.md",
     "README.md",
@@ -276,6 +278,11 @@ def check_js():
         "metaKey",
         'closest("pre")',
         "clipboard",
+        "moongltf-mark",
+        "logo-a2.svg",
+        "logo-c0.svg",
+        "pickBrandMark",
+        "applyBrandMark",
     ]:
         ok(needle in site, f"site.js: missing {needle}")
     home = read("docs/assets/home.js")
@@ -294,9 +301,17 @@ def check_logo_and_readme():
     logo = read("docs/assets/logo.svg")
     ok(logo.lstrip().startswith("<svg"), "logo.svg: must be an SVG document")
     ok("xmlns=" in logo and "viewBox=" in logo, "logo.svg: missing namespace or viewBox")
-    ok("<rect" not in logo and "<image" not in logo and "<text" not in logo, "logo.svg: must be a pure vector mark without boxes or text")
-    ok(logo.count("<path") >= 2, "logo.svg: expected smooth path work")
-    ok("C" in logo, "logo.svg: expected cubic curves")
+    ok("<image" not in logo and "<text" not in logo, "logo.svg: must be a pure vector mark without raster or text")
+    ok(logo.count("<polygon") == 5, "logo.svg: expected five flat crystal facets")
+    ok("fill-opacity" not in logo, "logo.svg: the main mark stays opaque flat colour")
+    alt = read("docs/assets/logo-a2.svg")
+    ok(alt.lstrip().startswith("<svg") and "viewBox=" in alt, "logo-a2.svg: must be an SVG mark")
+    ok(alt.count("<polygon") == 5 and 'fill-opacity=".25"' in alt, "logo-a2.svg: expected the 25% wash crystal")
+    ok("stroke-dasharray" in alt, "logo-a2.svg: expected the dashed hidden edges")
+    cube = read("docs/assets/logo-c0.svg")
+    ok(cube.lstrip().startswith("<svg") and "viewBox=" in cube, "logo-c0.svg: must be an SVG mark")
+    ok(cube.count("<polygon") == 3, "logo-c0.svg: expected the clean three-face cube")
+    ok("<image" not in cube and "<text" not in cube, "logo-c0.svg: must be a pure vector mark")
     readme = read("README.md")
     ok("docs/assets/logo.svg" in readme, "README.md: missing logo reference")
     for target in [
