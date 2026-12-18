@@ -1,0 +1,79 @@
+/* moongltf — title block footer */
+/* Footer title block */
+.sheet-foot {
+  margin-top: 46px;
+  padding: 0 0 22px;
+}
+.title-block {
+  display: grid;
+  grid-template-columns: 1.15fr 1.25fr 0.72fr 0.62fr 0.62fr 1.65fr;
+  border-top: 1px solid var(--ink);
+  border-left: 1px solid var(--ink);
+}
+.tb-cell {
+  padding: 8px 10px 9px;
+  border-right: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
+  min-width: 0;
+}
+.tb-key {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 3px;
+}
+.tb-val {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.tb-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tb-brand img {
+  width: 28px;
+  height: 28px;
+  display: block;
+  flex: none;
+}
+.tb-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 11px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.tb-links a {
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.tb-links a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.foot-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 18px;
+  margin-top: 9px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}

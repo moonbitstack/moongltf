@@ -157,7 +157,72 @@
     }
   }
 
+  function highlightMoonBit(codeEl) {
+    if (!codeEl || codeEl.getAttribute("data-highlighted") === "1") {
+      return;
+    }
+    var source = codeEl.textContent || "";
+    if (!source || source.length > 14000) {
+      return;
+    }
+    var pattern = /(b?"(?:[^"\\\n]|\\.)*")|(\/\/[^\n]*)|(@[A-Za-z_][\w]*)|(\b(?:let|fn|test|pub\(all\)|pub|if|else|match|try|catch|ignore|async|raise|return|for|in|mut|true|false|where|struct|enum|suberror)\b)|(\b\d+(?:\.\d+)?U?\b)|([A-Za-z_][\w]*(?=\())|(\b[A-Z][A-Za-z0-9_]*\b)/g;
+    var esc = function (text) {
+      return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    };
+    var html = "";
+    var last = 0;
+    var m;
+    while ((m = pattern.exec(source)) !== null) {
+      html += esc(source.slice(last, m.index));
+      var cls = m[1] ? "tok-str" : m[2] ? "tok-com" : m[3] ? "tok-pkg" : m[4] ? "tok-kw" : m[5] ? "tok-num" : m[6] ? "tok-fn" : "tok-type";
+      html += '<span class="' + cls + '">' + esc(m[0]) + "</span>";
+      last = pattern.lastIndex;
+    }
+    html += esc(source.slice(last));
+    codeEl.innerHTML = html;
+    codeEl.setAttribute("data-highlighted", "1");
+  }
+
+  function initCodeHighlight() {
+    var blocks = document.querySelectorAll("figure.detail pre code");
+    Array.prototype.forEach.call(blocks, highlightMoonBit);
+  }
+
+  function initReveal() {
+    var items = document.querySelectorAll("[data-reveal]");
+    if (!items.length || !("IntersectionObserver" in window)) {
+      return;
+    }
+    var reduce = false;
+    try {
+      reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    } catch (err) {
+      reduce = false;
+    }
+    if (reduce) {
+      return;
+    }
+    root.classList.add("has-js");
+    try {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            io.unobserve(entry.target);
+          }
+        });
+      }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+      Array.prototype.forEach.call(items, function (el) {
+        io.observe(el);
+      });
+    } catch (err) {
+      root.classList.remove("has-js");
+    }
+  }
+
   ready(function () {
+    initCodeHighlight();
+    initReveal();
     var toggle = document.getElementById("light-toggle");
     var panel = document.getElementById("light-panel");
     var label = document.getElementById("light-label");
@@ -288,10 +353,24 @@
     paintControls(getMode(), getZone());
 
     /* Page scrollbar: thumb hidden at the top, visible after leaving it. */
+    var topbar = document.querySelector(".topbar");
+    var meter = document.querySelector(".scroll-meter");
+    if (!meter && topbar) {
+      meter = document.createElement("div");
+      meter.className = "scroll-meter";
+      meter.setAttribute("aria-hidden", "true");
+      var fill = document.createElement("i");
+      meter.appendChild(fill);
+      topbar.appendChild(meter);
+    }
     var mark = function () {
       root.classList.toggle("at-top", window.scrollY === 0);
+      var max = Math.max(1, root.scrollHeight - window.innerHeight);
+      var ratio = Math.min(1, Math.max(0, window.scrollY / max));
+      root.style.setProperty("--read", ratio.toFixed(4));
     };
     window.addEventListener("scroll", mark, { passive: true });
+    window.addEventListener("resize", mark);
     mark();
 
     /* No drag ghosts for media, links or canvases. */

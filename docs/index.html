@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="assets/site.css">
   <link rel="stylesheet" href="assets/home.css">
+  <link rel="stylesheet" href="assets/footer.css">
   <link rel="stylesheet" href="assets/responsive.css">
   <script src="assets/site.js"></script>
 </head>
@@ -54,7 +55,24 @@
   <main id="main" class="sheet">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <span class="eyebrow">Sheet 00 · glTF 2.0 / GLB v2 asset loader</span>
+        <svg class="hero-compass" viewBox="0 0 320 320" aria-hidden="true" focusable="false">
+          <g fill="none" stroke="currentColor" stroke-width="1">
+            <circle cx="160" cy="160" r="144"/>
+            <circle cx="160" cy="160" r="130" stroke-width="5" stroke-dasharray="1 9" opacity="0.55"/>
+            <circle cx="160" cy="160" r="108" stroke-dasharray="4 6"/>
+            <circle cx="160" cy="160" r="58"/>
+            <path d="M160 4V316M4 160H316" stroke-dasharray="10 5 2 5"/>
+            <path d="M48 48L272 272M272 48L48 272" stroke-dasharray="2 8" opacity="0.7"/>
+            <path d="M160 24L168 160L160 296L152 160Z"/>
+            <path d="M24 160L160 152L296 160L160 168Z"/>
+            <circle cx="160" cy="160" r="4" fill="currentColor" stroke="none"/>
+            <circle cx="276" cy="204" r="3.4" fill="var(--accent)" stroke="none"/>
+          </g>
+        </svg>
+        <div class="hero-meta">
+          <span class="eyebrow">Sheet 00 · glTF 2.0 / GLB v2 asset loader</span>
+          <span class="stamp">Rev <span data-stat="version">0.1.1</span> · 4 targets</span>
+        </div>
         <h1 id="hero-title">Read <span class="thin">glTF 2.0</span><br>and GLB <span class="hot">to the byte.</span></h1>
         <p class="hero-lede">moongltf parses glTF 2.0 JSON and GLB v2 containers into typed scenes, nodes, meshes, PBR materials, skins and animation clips — then hands you the raw buffers through typed accessors.</p>
         <div class="hero-actions">
@@ -76,10 +94,14 @@
           <span class="plate-tag">Fig. 1 · engine in browser</span>
         </div>
         <div class="spec-tabs" id="home-tabs" role="group" aria-label="Built-in sample"></div>
-        <div class="spec-view">
-          <canvas id="home-canvas" aria-label="Wireframe preview of the parsed sample"></canvas>
+        <div class="spec-view" id="home-view">
+          <canvas id="home-canvas" aria-label="Wireframe preview of the parsed sample; drag to orbit"></canvas>
+          <span class="spec-overlay tl">AXONOMETRIC · LIVE PARSE</span>
+          <span class="spec-overlay tr" id="home-orbit">ORBIT 34°</span>
         </div>
+        <div class="spec-ruler" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span></div>
         <div class="spec-readout" id="home-readout" aria-live="polite"></div>
+        <p class="spec-caption" id="home-note">Three built-in specimens, decoded live by the compiled library.</p>
         <p class="spec-msg" id="home-msg">Booting the compiled engine…</p>
         <div class="spec-foot">
           <span class="spec-dot" id="home-dot"></span>
@@ -90,62 +112,252 @@
     </section>
 
     <section class="home-section" aria-labelledby="cap-title">
-      <div class="section-head">
+      <div class="section-head" data-reveal>
         <div>
-          <span class="eyebrow">01 · Capability schedule</span>
-          <h2 id="cap-title">Everything the container carries.</h2>
+          <span class="eyebrow">01 · Parts schedule</span>
+          <h2 id="cap-title">The lantern,<br>taken apart.</h2>
         </div>
-        <p>One pass reads the binary framing, the JSON document and every buffer slice, and keeps the result in plain MoonBit records.</p>
+        <p>Six cuts of one parsed asset. Hover, focus or tap a row to trace it on the plate — every callout names a field the loader actually reads from the GLB sample.</p>
       </div>
-      <div class="cap-grid">
-        <article class="cap">
-          <div class="cap-key"><span>Item A</span><span class="stamp">Framing</span></div>
-          <h3>Binary GLB framing</h3>
-          <p>Reads the 12-byte header, JSON chunk and optional BIN chunk, enforces magic, version and declared lengths, and surfaces each failure as a typed <code>GltfError</code>.</p>
-          <div class="cap-graphic">0x46546C67 · 12 B header · JSON · BIN · 4-byte alignment</div>
-        </article>
-        <article class="cap">
-          <div class="cap-key"><span>Item B</span><span class="stamp">Buffers</span></div>
-          <h3>Typed accessors</h3>
-          <p>Reads <code>SCALAR</code> through <code>MAT4</code> with byte offsets and strides. Every integer component type widens to <code>Float</code>, while unsigned reads return <code>Int32</code> or <code>UInt32</code>.</p>
-          <div class="cap-graphic">f32 · i8 · u8 · i16 · u16 · u32 · strided views</div>
-        </article>
-        <article class="cap">
-          <div class="cap-key"><span>Item C</span><span class="stamp">Graph</span></div>
-          <h3>Scene graph</h3>
-          <p>Scenes, nodes, child indices and local translation, rotation quaternion and scale — with the glTF defaults already in place when a property is omitted.</p>
-          <div class="cap-graphic">scene → nodes[] → children[] → mesh / skin</div>
-        </article>
-        <article class="cap">
-          <div class="cap-key"><span>Item D</span><span class="stamp">Optics</span></div>
-          <h3>PBR materials</h3>
-          <p>Metallic-roughness factors clamped to <code>[0, 1]</code> at full double precision, base colour RGBA, texture indices and the <code>doubleSided</code> flag.</p>
-          <div class="cap-graphic">baseColorFactor · metallicFactor · roughnessFactor</div>
-        </article>
-        <article class="cap">
-          <div class="cap-key"><span>Item E</span><span class="stamp">Rig</span></div>
-          <h3>Skins &amp; animation clips</h3>
-          <p>Joint lists, inverse-bind accessors, animation channels, sampler inputs and outputs with their interpolation mode — keyframes read through the same accessors.</p>
-          <div class="cap-graphic">skin.joints[] · channel → sampler → keyframes</div>
-        </article>
-        <article class="cap">
-          <div class="cap-key"><span>Item F</span><span class="stamp">Export</span></div>
-          <h3>GLB encoding</h3>
-          <p>Turns a parsed document back into a self-contained GLB v2 file: node transforms, materials, images, extra buffers as data URIs and padded chunks.</p>
-          <div class="cap-graphic">encode_glb(gltf) → aligned GLB v2 bytes</div>
-        </article>
+
+      <div class="cut-layout" id="cut-layout" data-active-cut="d">
+        <figure class="plate lantern-plate" id="lantern-plate">
+          <figcaption class="plate-head">
+            <span class="plate-title">Plate 01 · Lantern Rig</span>
+            <span class="plate-tag">Axonometric study · 1:1</span>
+          </figcaption>
+          <svg class="lantern-svg" viewBox="0 0 640 780" role="img" aria-label="Axonometric lantern plate with six annotated cuts: a GLB framing ruler, a byte-grid accessor, the scene graph nodes, two PBR material swatches, an animation keyframe curve, and a GLB encode loop.">
+            <defs>
+              <radialGradient id="mat-brass" cx="34%" cy="27%" r="78%">
+                <stop offset="0" stop-color="#f9e6bf"/>
+                <stop offset="0.48" stop-color="#c8913c"/>
+                <stop offset="1" stop-color="#57330e"/>
+              </radialGradient>
+              <radialGradient id="mat-lacquer" cx="34%" cy="27%" r="78%">
+                <stop offset="0" stop-color="#c9e8f7"/>
+                <stop offset="0.5" stop-color="#3d85ae"/>
+                <stop offset="1" stop-color="#0e3147"/>
+              </radialGradient>
+            </defs>
+
+            <g class="corner">
+              <path d="M24 42V24H46 M594 24H616V42 M24 738V756H46 M594 756H616V738"/>
+            </g>
+
+            <g class="lantern">
+              <ellipse class="orbit" cx="310" cy="345" rx="186" ry="58" transform="rotate(-17 310 345)"/>
+              <circle class="orbit-dot" cx="138" cy="377" r="4.5"/>
+              <path class="axis" d="M310 176V522 M262 345H358"/>
+              <polygon class="face face-1" points="407.8,376 310,204.3 244,390.9"/>
+              <polygon class="face face-2" points="244,390.9 310,204.3 212.2,314"/>
+              <polygon class="face face-3" points="376,299.1 310,204.3 407.8,376"/>
+              <polygon class="face face-4" points="407.8,376 244,390.9 310,485.7"/>
+              <path class="hidden-edge" d="M212.2 314L310 485.7 M212.2 314L376 299.1 M310 485.7L376 299.1"/>
+              <path class="edge" d="M407.8 376L310 204.3L244 390.9Z M310 204.3L212.2 314L244 390.9 M310 204.3L376 299.1L407.8 376 M407.8 376L310 485.7L244 390.9"/>
+            </g>
+
+            <g class="dims" aria-hidden="true">
+              <path class="dim" d="M198 204.3V485.7 M194 204.3H202 M194 485.7H202"/>
+              <path class="ext" d="M310 204.3H198 M310 485.7H198"/>
+              <text class="dim-text" transform="rotate(-90 189 345)" x="189" y="345" text-anchor="middle">2.70 U · HEIGHT</text>
+              <path class="dim" d="M212.2 506H407.8 M212.2 502V512 M407.8 502V512"/>
+              <path class="ext" d="M212.2 314V506 M407.8 376V506"/>
+              <text class="dim-text" x="310" y="523" text-anchor="middle">2.00 U · SPAN</text>
+            </g>
+
+            <g class="cutlayer a">
+              <rect class="badge-bg" x="36" y="36" width="21" height="19"/>
+              <text class="badge-t" x="46.5" y="50.5" text-anchor="middle">A</text>
+              <text class="lbl" x="64" y="50.5">FRAMING · GLB V2</text>
+              <g class="s">
+                <rect x="36" y="64" width="66" height="27"/>
+                <rect x="102" y="64" width="310" height="27"/>
+                <rect x="412" y="64" width="184" height="27"/>
+              </g>
+              <rect class="sf" x="36" y="64" width="66" height="27" opacity="0.14"/>
+              <text class="small" x="69" y="81" text-anchor="middle">12 B HEADER</text>
+              <text class="small" x="257" y="81" text-anchor="middle">JSON CHUNK · GLTF DOCUMENT</text>
+              <text class="small" x="504" y="81" text-anchor="middle">BIN CHUNK · BUFFER 0</text>
+              <text class="fine" x="36" y="104">0</text>
+              <text class="fine" x="102" y="104" text-anchor="middle">12</text>
+              <text class="fine" x="404" y="104" text-anchor="end">20 + JSON LEN</text>
+              <text class="fine" x="596" y="104" text-anchor="end">TOTAL LENGTH</text>
+            </g>
+
+            <g class="cutlayer b">
+              <rect class="badge-bg" x="36" y="530" width="21" height="19"/>
+              <text class="badge-t" x="46.5" y="544.5" text-anchor="middle">B</text>
+              <text class="lbl" x="64" y="544.5">ACCESSORS · BYTES → VALUES</text>
+              <g class="s">
+                <rect x="44" y="558" width="132" height="48"/>
+                <path d="M66 558V606 M88 558V606 M110 558V606 M132 558V606 M154 558V606 M44 574H176 M44 590H176"/>
+              </g>
+              <rect class="sf" x="44" y="558" width="66" height="16" opacity="0.16"/>
+              <text class="small" x="44" y="622">POSITION #0 · VEC3 · F32 · 6 VERTICES</text>
+              <text class="fine" x="44" y="637">INDICES #1 · 24 × U16 · UNSIGNED READERS</text>
+              <text class="fine" x="44" y="652">STRIDE DEFAULTS TO 12 B FOR VEC3 F32</text>
+            </g>
+
+            <g class="cutlayer c">
+              <rect class="badge-bg" x="36" y="118" width="21" height="19"/>
+              <text class="badge-t" x="46.5" y="132.5" text-anchor="middle">C</text>
+              <text class="lbl" x="64" y="132.5">SCENE GRAPH</text>
+              <g class="s">
+                <rect x="36" y="142" width="64" height="18"/>
+                <rect x="116" y="142" width="80" height="18"/>
+                <path d="M100 151H116"/>
+                <path d="M156 160V168H46V196 M46 176H52 M46 192H52"/>
+              </g>
+              <text class="small" x="68" y="154.5" text-anchor="middle">SCENE 0</text>
+              <text class="small" x="156" y="154.5" text-anchor="middle">NODE 00</text>
+              <text class="fine" x="56" y="176">01 CROWN · t [0, 0.95, 0]</text>
+              <text class="fine" x="56" y="194">02 FOOT · t [0, -0.90, 0]</text>
+              <path class="sd" d="M196 151H222L310 204"/>
+              <circle class="sf" cx="310" cy="204.3" r="2.6"/>
+              <path class="sd" d="M310 246L418 282"/>
+              <rect class="sf" x="306" y="242" width="8" height="8"/>
+              <text class="small" x="428" y="280">NODE 01 · CROWN</text>
+              <text class="fine" x="428" y="294">t [0, 0.95, 0]</text>
+              <path class="sd" d="M310 438.8H416"/>
+              <rect class="sf" x="306" y="434.8" width="8" height="8"/>
+              <text class="small" x="428" y="436">NODE 02 · FOOT</text>
+              <text class="fine" x="428" y="450">t [0, -0.90, 0]</text>
+            </g>
+
+            <g class="cutlayer d">
+              <rect class="badge-bg" x="430" y="118" width="21" height="19"/>
+              <text class="badge-t" x="440.5" y="132.5" text-anchor="middle">D</text>
+              <text class="lbl" x="458" y="132.5">PBR MATERIALS</text>
+              <circle class="mat-ring" cx="452" cy="176" r="21"/>
+              <circle cx="452" cy="176" r="18" fill="url(#mat-brass)"/>
+              <circle class="mat-ring" cx="452" cy="228" r="21"/>
+              <circle cx="452" cy="228" r="18" fill="url(#mat-lacquer)"/>
+              <text class="small" x="480" y="171">BRASS</text>
+              <text class="fine" x="480" y="184">M 0.90 · R 0.32</text>
+              <text class="fine" x="480" y="197">RGBA [.88, .62, .28, 1]</text>
+              <text class="small" x="480" y="223">LACQUER</text>
+              <text class="fine" x="480" y="236">M 0.05 · R 0.18</text>
+              <text class="fine" x="480" y="249">RGBA [.12, .36, .55, 1]</text>
+              <path class="mat-leader" d="M434 190L400 244L364 276"/>
+            </g>
+
+            <g class="cutlayer e">
+              <rect class="badge-bg" x="404" y="530" width="21" height="19"/>
+              <text class="badge-t" x="414.5" y="544.5" text-anchor="middle">E</text>
+              <text class="lbl" x="432" y="544.5">SKIN &amp; CLIP</text>
+              <text class="small" x="404" y="586">HOVER · TRANSLATION · LINEAR</text>
+              <g class="s">
+                <path d="M404 655H596"/>
+                <path d="M404 649V661 M500 649V661 M596 649V661"/>
+                <path d="M404 632C446 632 462 598 500 598C538 598 554 632 596 632"/>
+              </g>
+              <circle class="sf" cx="404" cy="632" r="3.4"/>
+              <circle class="sf" cx="500" cy="598" r="3.4"/>
+              <circle class="sf" cx="596" cy="632" r="3.4"/>
+              <text class="fine" x="404" y="673">0.000 S</text>
+              <text class="fine" x="500" y="673" text-anchor="middle">0.500 S</text>
+              <text class="fine" x="596" y="673" text-anchor="end">1.000 S</text>
+              <text class="fine" x="404" y="690">2 CHANNELS · 2 JOINTS · INVERSE BIND #5</text>
+              <text class="fine" x="404" y="704">VALUES 0.25 → 0.40 → 0.25 · 3 KEYS</text>
+            </g>
+
+            <g class="cutlayer f">
+              <rect class="badge-bg" x="252" y="530" width="21" height="19"/>
+              <text class="badge-t" x="262.5" y="544.5" text-anchor="middle">F</text>
+              <text class="lbl" x="279" y="544.5">ENCODE</text>
+              <g class="s">
+                <path d="M310 600A32 32 0 0 1 342 632"/>
+                <path d="M310 664A32 32 0 0 1 278 632"/>
+              </g>
+              <path class="sf" d="M342 636L337 628H346Z"/>
+              <path class="sf" d="M278 628L273 636H282Z"/>
+              <text class="display core" x="310" y="637" text-anchor="middle">GLB</text>
+              <text class="small" x="310" y="686" text-anchor="middle">ROUND-TRIP</text>
+              <text class="fine" x="310" y="700" text-anchor="middle">encode_glb(gltf) · 2336 B</text>
+              <text class="fine" x="310" y="714" text-anchor="middle">4-BYTE ALIGNED · % 4 = 0</text>
+            </g>
+          </svg>
+          <div class="figure-cap">
+            <span>Fig. 2 · six cuts of one parsed lantern</span>
+            <span id="cut-readout" aria-live="polite">CUT D · PBR MATERIALS</span>
+          </div>
+        </figure>
+
+        <div class="cut-ledger" id="cut-ledger" data-reveal role="group" aria-label="Six cuts of the lantern asset">
+          <button class="cut-row" type="button" data-cut="a" data-label="FRAMING" aria-pressed="false" aria-controls="lantern-plate">
+            <span class="cut-letter" aria-hidden="true">A</span>
+            <span class="cut-body">
+              <span class="cut-kicker">Framing</span>
+              <span class="cut-title">Binary GLB framing</span>
+              <span class="cut-desc">Header, JSON chunk and optional BIN chunk. Magic, version and declared lengths are checked before any field is read.</span>
+              <span class="cut-spec">0x46546C67 · 12 B header · JSON · BIN · 4-byte aligned</span>
+            </span>
+            <span class="cut-arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="cut-row" type="button" data-cut="b" data-label="ACCESSORS" aria-pressed="false" aria-controls="lantern-plate">
+            <span class="cut-letter" aria-hidden="true">B</span>
+            <span class="cut-body">
+              <span class="cut-kicker">Accessors</span>
+              <span class="cut-title">Typed buffers</span>
+              <span class="cut-desc">Every accessor shape from SCALAR to MAT4, honouring byte offsets and bufferView strides; integer components widen to Float on read.</span>
+              <span class="cut-spec">POSITION #0 · VEC3 · F32 · 6 vertices · indices #1 · 24 × u16</span>
+            </span>
+            <span class="cut-arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="cut-row" type="button" data-cut="c" data-label="SCENE GRAPH" aria-pressed="false" aria-controls="lantern-plate">
+            <span class="cut-letter" aria-hidden="true">C</span>
+            <span class="cut-body">
+              <span class="cut-kicker">Graph</span>
+              <span class="cut-title">Scene graph</span>
+              <span class="cut-desc">Scenes, nodes, child indices and local translation, rotation quaternion and scale — glTF defaults fill every omitted property.</span>
+              <span class="cut-spec">scene 0 → node 00 → [01 CROWN, 02 FOOT]</span>
+            </span>
+            <span class="cut-arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="cut-row" type="button" data-cut="d" data-label="PBR MATERIALS" aria-pressed="true" aria-controls="lantern-plate">
+            <span class="cut-letter" aria-hidden="true">D</span>
+            <span class="cut-body">
+              <span class="cut-kicker">Optics</span>
+              <span class="cut-title">PBR materials</span>
+              <span class="cut-desc">Metallic-roughness factors clamped to [0, 1] at double precision, base colour RGBA, texture index and the doubleSided flag.</span>
+              <span class="cut-spec">Brass 0.90 / 0.32 · Lacquer 0.05 / 0.18 · double-sided</span>
+            </span>
+            <span class="cut-arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="cut-row" type="button" data-cut="e" data-label="SKIN &amp; CLIP" aria-pressed="false" aria-controls="lantern-plate">
+            <span class="cut-letter" aria-hidden="true">E</span>
+            <span class="cut-body">
+              <span class="cut-kicker">Rig &amp; clip</span>
+              <span class="cut-title">Skins &amp; animation</span>
+              <span class="cut-desc">Joint lists, inverse-bind accessors, animation channels, sampler interpolation and keyframes decoded through the same accessors.</span>
+              <span class="cut-spec">Hover · LINEAR + STEP · 3 keys · 2 joints · 2 channels</span>
+            </span>
+            <span class="cut-arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="cut-row" type="button" data-cut="f" data-label="ENCODE" aria-pressed="false" aria-controls="lantern-plate">
+            <span class="cut-letter" aria-hidden="true">F</span>
+            <span class="cut-body">
+              <span class="cut-kicker">Export</span>
+              <span class="cut-title">GLB encoding</span>
+              <span class="cut-desc">Re-encodes a parsed document with transforms, materials, images, extra buffers as data URIs and 4-byte aligned chunks.</span>
+              <span class="cut-spec">encode_glb(gltf) → 2336 B · length % 4 = 0</span>
+            </span>
+            <span class="cut-arrow" aria-hidden="true">→</span>
+          </button>
+          <p class="sr-only" id="cut-status" aria-live="polite">Cut D selected: PBR materials.</p>
+        </div>
       </div>
     </section>
 
     <section class="home-section" aria-labelledby="flow-title">
-      <div class="section-head">
+      <div class="section-head" data-reveal>
         <div>
           <span class="eyebrow">02 · Data flow</span>
           <h2 id="flow-title">From container to typed model.</h2>
         </div>
         <p>A single pass over the bytes produces one <code>Gltf</code> record; readers and the encoder work from that record without touching the container again.</p>
       </div>
-      <div class="plate figure-plate">
+      <div class="plate figure-plate" data-reveal>
         <svg class="draft-svg" viewBox="0 0 1120 352" role="img" aria-label="Diagram: GLB header, JSON chunk and BIN chunk feed load_glb and load_json to produce a Gltf record, which read accessors, mesh bounds, decode_image and encode_glb consume.">
           <rect x="32" y="52" width="130" height="62" fill="none" stroke="currentColor"/>
           <rect x="162" y="52" width="500" height="62" fill="none" stroke="currentColor"/>
@@ -167,7 +379,8 @@
           <text class="small" x="168" y="156">offset 12</text>
           <text class="small" x="652" y="156" text-anchor="end">offset 20 + jsonLen</text>
           <text class="small" x="1084" y="156" text-anchor="end">offset totalLen</text>
-          <path d="M32 114 V 174 H 1088 V 114" fill="none" stroke="currentColor" stroke-dasharray="3 5"/>
+          <path d="M32 114V174H1088V114" fill="none" stroke="currentColor" stroke-dasharray="3 5"/>
+          <path class="bus" d="M32 114V174H1088V114"/>
           <line x1="200" y1="174" x2="200" y2="200" stroke="currentColor"/>
           <line x1="560" y1="174" x2="560" y2="200" stroke="currentColor"/>
           <line x1="920" y1="174" x2="920" y2="200" stroke="currentColor"/>
@@ -187,30 +400,31 @@
           <text x="766" y="260">mesh_bounds(gltf, mesh)</text>
           <text x="766" y="276">encode_glb(gltf) → GLB v2 bytes</text>
           <line x1="368" y1="243" x2="384" y2="243" stroke="currentColor"/>
-          <path d="M388 243 l-7 -4 v8 z" fill="currentColor"/>
+          <path d="M388 243l-7 -4v8z" fill="currentColor"/>
           <line x1="728" y1="243" x2="744" y2="243" stroke="currentColor"/>
-          <path d="M748 243 l-7 -4 v8 z" fill="currentColor"/>
-          <path d="M76 40 H 104 M76 36 V 44 M104 36 V 44" stroke="currentColor"/>
+          <path d="M748 243l-7 -4v8z" fill="currentColor"/>
+          <path d="M76 40H104M76 36V44M104 36V44" stroke="currentColor"/>
           <text class="small" x="112" y="44">container anatomy · measured in bytes</text>
           <text class="small" x="32" y="322">Out-of-range accessors, bad data URIs and malformed chunks raise GltfError;</text>
           <text class="small" x="32" y="338">otherwise no field is silently dropped, and defaults follow the glTF 2.0 specification.</text>
         </svg>
-        <div class="figure-cap"><span>Fig. 2 · read path and write path</span><span>Solid edges carry typed values</span></div>
+        <div class="figure-cap"><span>Fig. 3 · read path and write path</span><span>Solid edges carry typed values · dashed bus marks byte flow</span></div>
       </div>
     </section>
 
     <section class="home-section" aria-labelledby="quick-title">
-      <div class="section-head">
+      <div class="section-head" data-reveal>
         <div>
           <span class="eyebrow">03 · Quick start</span>
           <h2 id="quick-title">Load a triangle in six lines.</h2>
         </div>
         <p>The sample builder encodes a real GLB in memory, so this snippet exercises the encoder, the container reader and typed accessors together.</p>
       </div>
-      <div class="split">
-        <figure class="detail">
-          <figcaption><span>Detail A · Load and measure</span></figcaption>
-          <pre data-lang="mbt"><code>let glb = @moongltf.sample_triangle_glb()
+      <div class="split" data-reveal>
+        <div class="split-left">
+          <figure class="detail">
+            <figcaption><span>Detail A · Load and measure</span></figcaption>
+            <pre data-lang="mbt"><code>let glb = @moongltf.sample_triangle_glb()
 let gltf = @moongltf.load_glb(glb[:])
 let positions = @moongltf.read_accessor_f32(gltf, 0)
 let indices = @moongltf.read_accessor_u16(gltf, 1)
@@ -219,7 +433,9 @@ assert_eq(gltf.asset.version, "2.0")
 assert_eq(positions.length(), 9)
 assert_eq(indices, [0, 1, 2])
 assert_eq(bounds.max.x, 1.0)</code></pre>
-        </figure>
+          </figure>
+          <p class="side-note"><span class="eyebrow">Note 01 · self-checking sample</span><span><code>sample_triangle_glb()</code> encodes the binary in memory, pads both chunks to four bytes and writes a GLB v2 container; the snippet then decodes its own output, so framing and accessors are exercised in the same pass. <a href="guide.html">Walk through all seven sections →</a></span></p>
+        </div>
         <div>
           <pre class="output">gltf.asset.version      = 2.0
 gltf.asset.generator    = Some(moongltf)
@@ -240,6 +456,30 @@ bounds.max              = (1, 1, 0)</pre>
             <p style="margin:12px 0 0;font-size:13px;color:var(--ink-soft)">See the <a href="api.html">complete API reference</a> for every field, type and error variant.</p>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="closing" aria-labelledby="closing-title" data-reveal>
+      <div class="closing-copy">
+        <span class="eyebrow">04 · Next sheets</span>
+        <h2 id="closing-title">The rest is<br>in the details.</h2>
+      </div>
+      <div class="closing-links">
+        <a class="closing-link" href="guide.html">
+          <span class="cl-num">01</span>
+          <span><span class="cl-title">The loading manual</span><span class="cl-sub">Nine measured details, from container bytes to scene graph.</span></span>
+          <span class="cl-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="closing-link" href="api.html">
+          <span class="cl-num">02</span>
+          <span><span class="cl-title">Interface schedule</span><span class="cl-sub">Every function, field and error variant anchored for lookup.</span></span>
+          <span class="cl-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="closing-link" href="inspector.html">
+          <span class="cl-num">03</span>
+          <span><span class="cl-title">Live inspector</span><span class="cl-sub">Paste your own GLB or glTF JSON and read every part of it.</span></span>
+          <span class="cl-arrow" aria-hidden="true">→</span>
+        </a>
       </div>
     </section>
   </main>

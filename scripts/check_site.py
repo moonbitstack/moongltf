@@ -24,6 +24,7 @@ REQUIRED = [
     "docs/assets/guide.css",
     "docs/assets/api.css",
     "docs/assets/inspector.css",
+    "docs/assets/footer.css",
     "docs/assets/responsive.css",
     "docs/assets/site.js",
     "docs/assets/blueprint.js",
