@@ -2,7 +2,7 @@
   <defs>
     <mask id="night-gap-c0">
       <rect width="120" height="120" fill="#fff"/>
-      <path d="M60 18.43L60 59.57M60 59.57L24.38 39M60 59.57L95.62 39M60 59.57L60 102.86M23.14 41.14L58.76 61.72M61.24 61.72L96.86 41.14" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round"/>
+      <path d="M60 59.57L24.38 39M60 59.57L95.62 39M60 59.57L60 102.86M23.14 41.14L58.76 61.72M61.24 61.72L96.86 41.14" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round"/>
     </mask>
   </defs>
   <g mask="url(#night-gap-c0)">

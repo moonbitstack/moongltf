@@ -329,6 +329,8 @@ def check_logo_and_readme():
         ok("<image" not in mark and "<text" not in mark, f"{night.split('/')[-1]}: must be a pure vector mark")
         ok('rx="23"' not in mark, f"{night.split('/')[-1]}: night mark must sit transparent without the paper plate")
         ok(mark.count("mask") >= 2, f"{night.split('/')[-1]}: expected a transparent gap mask")
+    cube_night = read("docs/assets/logo-c0-dark.svg")
+    ok("M60 18.43L60 59.57" not in cube_night, "logo-c0-dark.svg: the top face must stay one solid diamond")
     readme = read("README.md")
     ok("docs/assets/logo.svg" in readme, "README.md: missing logo reference")
     for target in [
