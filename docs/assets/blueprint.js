@@ -290,14 +290,20 @@ export function drawWireframe(canvas, geometry, options) {
         tris.sort(function (p, q) {
           return p.depth - q.depth;
         });
-        tris.forEach(function (tri) {
+        tris.forEach(function (tri, idx) {
+          var ex = tri.b[0] - tri.a[0];
+          var ey = tri.b[1] - tri.a[1];
+          var fx = tri.c[0] - tri.a[0];
+          var fy = tri.c[1] - tri.a[1];
+          var facing = ex * fy - ey * fx;
           ctx.beginPath();
           ctx.moveTo(tri.a[0], tri.a[1]);
           ctx.lineTo(tri.b[0], tri.b[1]);
           ctx.lineTo(tri.c[0], tri.c[1]);
           ctx.closePath();
-          ctx.fillStyle = palette.accent2;
-          ctx.globalAlpha = isHot ? 0.13 : 0.055;
+          ctx.fillStyle = facing >= 0 ? palette.accent2 : palette.accent;
+          var shade = (idx % 3 === 0 ? 0.14 : idx % 3 === 1 ? 0.085 : 0.055);
+          ctx.globalAlpha = isHot ? shade + 0.1 : shade + (facing >= 0 ? 0.04 : 0.0);
           ctx.fill();
           ctx.globalAlpha = 1;
         });
