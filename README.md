@@ -118,6 +118,10 @@ Failures surface as the typed `GltfError` error:
 
 The complete reference, with every field and type, lives at [the API page](https://moonbitstack.github.io/moongltf/api.html).
 
+## Conformance
+
+CI verifies all targets on `ubuntu-26.04`, `macos-26`, and `windows-2025`, and runs a parallel `conformance` job covering `moon prove src/laws` formal invariants, `scripts/gen_api.py`, `scripts/verify_gltf_ref.py`.
+
 ## License
 
 Apache-2.0.
