@@ -1,0 +1,27 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moongltf/parse"
+
+import {
+  "moonbitstack/moongltf/spec",
+}
+
+// Values
+pub let chunk_bin : UInt32
+
+pub let chunk_json : UInt32
+
+pub let glb_magic : UInt32
+
+pub fn load_glb(BytesView, resolver? : &@spec.BufferResolver, limits? : @spec.Limits, codecs? : Array[&@spec.ExtensionCodec], strict? : Bool) -> @spec.Gltf raise @spec.GltfError
+
+pub fn load_json(String, bin_chunk? : Bytes, resolver? : &@spec.BufferResolver, limits? : @spec.Limits, codecs? : Array[&@spec.ExtensionCodec], strict? : Bool) -> @spec.Gltf raise @spec.GltfError
+
+pub fn validate_gltf(@spec.Gltf, limits? : @spec.Limits) -> Unit raise @spec.GltfError
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

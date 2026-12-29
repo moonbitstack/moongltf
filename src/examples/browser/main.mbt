@@ -67,15 +67,20 @@ fn error_json(kind : String, message : String) -> Json {
 ///|
 fn gltf_error_json(e : @moongltf.GltfError) -> Json {
   let (kind, message) = match e {
-    @moongltf.InvalidMagic(v) =>
+    @moongltf.GltfError::InvalidMagic(v) =>
       ("InvalidMagic", "GLB magic is not glTF (found \{v})")
-    @moongltf.UnsupportedVersion(v) =>
+    @moongltf.GltfError::UnsupportedVersion(v) =>
       ("UnsupportedVersion", "GLB version \{v} is not 2")
-    @moongltf.Truncated(m) => ("Truncated", m)
-    @moongltf.MalformedJson(m) => ("MalformedJson", m)
-    @moongltf.InvalidDataUri(m) => ("InvalidDataUri", m)
-    @moongltf.InvalidAccessor(m) => ("InvalidAccessor", m)
-    @moongltf.InvalidImage(m) => ("InvalidImage", m)
+    @moongltf.GltfError::Truncated(m) => ("Truncated", m)
+    @moongltf.GltfError::MalformedJson(m) => ("MalformedJson", m)
+    @moongltf.GltfError::InvalidDataUri(m) => ("InvalidDataUri", m)
+    @moongltf.GltfError::InvalidAccessor(m) => ("InvalidAccessor", m)
+    @moongltf.GltfError::InvalidImage(m) => ("InvalidImage", m)
+    @moongltf.GltfError::UnsupportedExtension(m) => ("UnsupportedExtension", m)
+    @moongltf.GltfError::Exceeded(m) => ("Exceeded", m)
+    @moongltf.GltfError::InvalidAsset(m) => ("InvalidAsset", m)
+    @moongltf.GltfError::PathDenied(m) => ("PathDenied", m)
+    @moongltf.GltfError::IoError(m) => ("IoError", m)
   }
   error_json(kind, message)
 }

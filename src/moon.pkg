@@ -1,10 +1,16 @@
 import {
+  "moonbitstack/moongltf/buffer",
+  "moonbitstack/moongltf/encode",
+  "moonbitstack/moongltf/geom",
+  "moonbitstack/moongltf/parse",
+  "moonbitstack/moongltf/spec",
+}
+
+import {
   "moonbitstack/moonbase/base64",
-  "moonbitstack/moonimage",
-  "moonbitstack/moonimage/raster",
-  "moonbitstack/moonjson",
   "moonbitstack/moonmath",
   "moonbitstack/moonvar/fixed",
+  "moonbitstack/moonvar/slice",
+  "moonbitstack/moonward",
   "moonbitlang/core/encoding/utf8",
-  "moonbitlang/core/json",
-}
+} for "test"

@@ -72,7 +72,7 @@ test "read_accessor_u16 and u32 reject non-unsigned component types" {
   let mut rejected = 0
   for i in 0..<3 {
     ignore(@moongltf.read_accessor_u16(gltf, i)) catch {
-      @moongltf.InvalidAccessor(_) => rejected = rejected + 1
+      @moongltf.GltfError::InvalidAccessor(_) => rejected = rejected + 1
       _ => ()
     }
   }
@@ -81,13 +81,13 @@ test "read_accessor_u16 and u32 reject non-unsigned component types" {
   let mut u32_rejected = 0
   for i in [0, 1, 2] {
     ignore(@moongltf.read_accessor_u32(gltf, i)) catch {
-      @moongltf.InvalidAccessor(_) => u32_rejected = u32_rejected + 1
+      @moongltf.GltfError::InvalidAccessor(_) => u32_rejected = u32_rejected + 1
       _ => ()
     }
   }
   assert_eq(u32_rejected, 3)
   ignore(@moongltf.read_accessor_u16(gltf, 3)) catch {
-    @moongltf.InvalidAccessor(_) => u32_rejected = u32_rejected + 10
+    @moongltf.GltfError::InvalidAccessor(_) => u32_rejected = u32_rejected + 10
     _ => ()
   }
   assert_eq(u32_rejected, 13)
@@ -129,19 +129,19 @@ test "accessor validation reports out of range inputs" {
   )
   let mut count = 0
   ignore(@moongltf.read_accessor_f32(base, -1)) catch {
-    @moongltf.InvalidAccessor(_) => count = count + 1
+    @moongltf.GltfError::InvalidAccessor(_) => count = count + 1
     _ => ()
   }
   ignore(@moongltf.read_accessor_f32(base, 2)) catch {
-    @moongltf.InvalidAccessor(_) => count = count + 1
+    @moongltf.GltfError::InvalidAccessor(_) => count = count + 1
     _ => ()
   }
   ignore(@moongltf.read_accessor_u16(base, 1)) catch {
-    @moongltf.InvalidAccessor(_) => count = count + 1
+    @moongltf.GltfError::InvalidAccessor(_) => count = count + 1
     _ => ()
   }
   ignore(@moongltf.read_accessor_u32(base, 1)) catch {
-    @moongltf.InvalidAccessor(_) => count = count + 1
+    @moongltf.GltfError::InvalidAccessor(_) => count = count + 1
     _ => ()
   }
   assert_eq(count, 4)
@@ -168,7 +168,7 @@ test "accessor validation reports out of range inputs" {
   for text in cases {
     let gltf = @moongltf.load_json(text)
     ignore(@moongltf.read_accessor_f32(gltf, 0)) catch {
-      @moongltf.InvalidAccessor(_) => failures = failures + 1
+      @moongltf.GltfError::InvalidAccessor(_) => failures = failures + 1
       _ => ()
     }
   }
@@ -177,7 +177,7 @@ test "accessor validation reports out of range inputs" {
   let meshless = @moongltf.load_json("{}")
   let mut mesh_fail = false
   ignore(@moongltf.mesh_bounds(meshless, 0)) catch {
-    @moongltf.InvalidAccessor(_) => mesh_fail = true
+    @moongltf.GltfError::InvalidAccessor(_) => mesh_fail = true
     _ => ()
   }
   assert_eq(mesh_fail, true)

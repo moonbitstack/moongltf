@@ -1,0 +1,58 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moongltf/buffer"
+
+import {
+  "moonbitstack/moongltf/spec",
+  "moonbitstack/moonimage/raster",
+  "moonbitstack/moonmath",
+  "moonbitstack/moonvar/slice",
+}
+
+// Values
+pub fn check_safe_uri(String) -> String raise @spec.GltfError
+
+pub fn decode_image(@spec.Gltf, Int32, resolver? : &@spec.BufferResolver) -> @raster.Image raise @spec.GltfError
+
+pub fn decode_meshopt_index(BytesView, Int32, Int32, limits? : @spec.Limits) -> FixedArray[Byte] raise @spec.GltfError
+
+pub fn decode_meshopt_vertex(BytesView, Int32, Int32, limits? : @spec.Limits) -> FixedArray[Byte] raise @spec.GltfError
+
+pub fn decode_meshopt_view(@spec.Gltf, @spec.MeshoptView, limits? : @spec.Limits) -> Bytes raise @spec.GltfError
+
+pub fn meshopt_apply_filter(FixedArray[Byte], Int32, Int32, @spec.MeshoptFilter) -> Unit raise @spec.GltfError
+
+pub fn parse_data_uri(String) -> (String, Bytes) raise @spec.GltfError
+
+pub fn read_accessor_f32(@spec.Gltf, Int32) -> Array[Float] raise @spec.GltfError
+
+pub fn read_accessor_mat4(@spec.Gltf, Int32) -> Array[@moonmath.Mat4] raise @spec.GltfError
+
+pub fn read_accessor_u16(@spec.Gltf, Int32) -> Array[Int32] raise @spec.GltfError
+
+pub fn read_accessor_u32(@spec.Gltf, Int32) -> Array[UInt32] raise @spec.GltfError
+
+pub fn read_accessor_vec2(@spec.Gltf, Int32) -> Array[@moonmath.Vec2] raise @spec.GltfError
+
+pub fn read_accessor_vec3(@spec.Gltf, Int32) -> Array[@moonmath.Vec3] raise @spec.GltfError
+
+pub fn read_accessor_vec4(@spec.Gltf, Int32) -> Array[@moonmath.Vec4] raise @spec.GltfError
+
+pub fn read_source_vec3(&@slice.ByteSource, Int64, Int32, byte_stride? : Int32, limits? : @spec.Limits) -> Array[@moonmath.Vec3] raise @spec.GltfError
+
+pub fn resolve_texture_bytes(@spec.Gltf, Int32, prefer_ktx2? : Bool, resolver? : &@spec.BufferResolver) -> (Int32, Bytes) raise @spec.GltfError
+
+pub fn resolve_uri_bytes(String, &@spec.BufferResolver) -> Bytes raise @spec.GltfError
+
+pub fn resolve_uri_source(String, &@spec.BufferResolver) -> &@slice.ByteSource raise @spec.GltfError
+
+pub fn sample_channel(@spec.Gltf, @spec.AnimationClip, Int32, Double) -> Array[Double] raise @spec.GltfError
+
+pub fn sample_sampler(@spec.Gltf, @spec.AnimationSampler, Double, is_rotation? : Bool) -> Array[Double] raise @spec.GltfError
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,8 @@
+import {
+  "moonbitstack/moonknob",
+  "moonbitstack/moonmath",
+  "moonbitstack/moonvar/slice",
+  "moonbitstack/moonward",
+  "moonbitlang/core/json",
+  "moonbitlang/core/math",
+}

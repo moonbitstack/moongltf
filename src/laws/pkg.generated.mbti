@@ -4,13 +4,23 @@ package "moonbitstack/moongltf/laws"
 // Values
 pub fn law_accessor_span(Int32, Int32, Int32) -> Bool
 
+pub fn law_budget_check(Int32, Int32, Int32) -> Bool
+
 pub fn law_glb_align4(Int32) -> Bool
 
 pub fn law_glb_header_len(Int32) -> Bool
 
 pub fn law_glb_total_len(Int32, Int32) -> Bool
 
+pub fn law_meshopt_cursor(Int32, Int32, Int32) -> Bool
+
 pub fn law_pbr_clamp(Int32) -> Int32
+
+pub fn law_snorm16_clamp(Int32) -> Int32
+
+pub fn law_snorm8_clamp(Int32) -> Int32
+
+pub fn law_sparse_index_order(Int32, Int32, Int32) -> Bool
 
 // Errors
 

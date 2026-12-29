@@ -222,13 +222,18 @@ image.height        = 1</pre>
     ignore(@moongltf.load_glb(bs))
     "ok"
   } catch {
-    @moongltf.InvalidMagic(_) => ("invalid magic")
-    @moongltf.UnsupportedVersion(_) => ("unsupported version")
-    @moongltf.Truncated(_) => ("truncated")
-    @moongltf.MalformedJson(_) => ("malformed json")
-    @moongltf.InvalidDataUri(_) => ("invalid data uri")
-    @moongltf.InvalidAccessor(_) => ("invalid accessor")
-    @moongltf.InvalidImage(_) => ("invalid image")
+    @moongltf.GltfError::InvalidMagic(_) => ("invalid magic")
+    @moongltf.GltfError::UnsupportedVersion(_) => ("unsupported version")
+    @moongltf.GltfError::Truncated(_) => ("truncated")
+    @moongltf.GltfError::MalformedJson(_) => ("malformed json")
+    @moongltf.GltfError::InvalidDataUri(_) => ("invalid data uri")
+    @moongltf.GltfError::InvalidAccessor(_) => ("invalid accessor")
+    @moongltf.GltfError::InvalidImage(_) => ("invalid image")
+    @moongltf.GltfError::UnsupportedExtension(_) => ("unsupported extension")
+    @moongltf.GltfError::Exceeded(_) => ("exceeded")
+    @moongltf.GltfError::InvalidAsset(_) => ("invalid asset")
+    @moongltf.GltfError::PathDenied(_) => ("path denied")
+    @moongltf.GltfError::IoError(_) => ("io error")
   }
 }</code></pre>
           </figure>
@@ -249,7 +254,7 @@ classify bad magic = invalid magic</pre>
       <div class="tb-cell tb-brand"><img src="assets/logo.svg" alt="" width="28" height="28"><span><span class="tb-key">Project</span><span class="tb-val">moongltf</span></span></div>
       <div class="tb-cell"><span class="tb-key">Drawing</span><span class="tb-val">Loading manual</span></div>
       <div class="tb-cell"><span class="tb-key">Sheet</span><span class="tb-val">01 / 04</span></div>
-      <div class="tb-cell"><span class="tb-key">Rev</span><span class="tb-val" data-stat="version">0.2.2</span></div>
+      <div class="tb-cell"><span class="tb-key">Rev</span><span class="tb-val" data-stat="version">0.3.0</span></div>
       <div class="tb-cell"><span class="tb-key">Scale</span><span class="tb-val">1 : 1</span></div>
       <div class="tb-cell tb-cell-links"><span class="tb-key">Index</span><span class="tb-links"><a href="index.html">Home</a><a href="guide.html">Guide</a><a href="api.html">API</a><a href="inspector.html">Inspector</a><a href="https://github.com/moonbitstack/moongltf">GitHub</a></span></div>
     </div>

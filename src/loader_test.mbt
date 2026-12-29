@@ -23,28 +23,28 @@ test "parse_data_uri accepts base64 payloads and reports mime type" {
 test "parse_data_uri rejects malformed data uris" {
   let mut seen = ""
   ignore(@moongltf.parse_data_uri("plain-text")) catch {
-    @moongltf.InvalidDataUri(_) => seen = "prefix"
+    @moongltf.GltfError::InvalidDataUri(_) => seen = "prefix"
     _ => ()
   }
   assert_eq(seen, "prefix")
 
   seen = ""
   ignore(@moongltf.parse_data_uri("data:text/plain;base64")) catch {
-    @moongltf.InvalidDataUri(_) => seen = "comma"
+    @moongltf.GltfError::InvalidDataUri(_) => seen = "comma"
     _ => ()
   }
   assert_eq(seen, "comma")
 
   seen = ""
   ignore(@moongltf.parse_data_uri("data:text/plain,hello")) catch {
-    @moongltf.InvalidDataUri(_) => seen = "base64"
+    @moongltf.GltfError::InvalidDataUri(_) => seen = "base64"
     _ => ()
   }
   assert_eq(seen, "base64")
 
   seen = ""
   ignore(@moongltf.parse_data_uri("data:text/plain;base64,@@@")) catch {
-    @moongltf.InvalidDataUri(_) => seen = "payload"
+    @moongltf.GltfError::InvalidDataUri(_) => seen = "payload"
     _ => ()
   }
   assert_eq(seen, "payload")
@@ -257,7 +257,7 @@ test "load_json applies defaults and accepts a binary chunk" {
 test "load_json rejects malformed json and bad buffer data uris" {
   let mut kind = ""
   ignore(@moongltf.load_json("{not json")) catch {
-    @moongltf.MalformedJson(_) => kind = "json"
+    @moongltf.GltfError::MalformedJson(_) => kind = "json"
     _ => ()
   }
   assert_eq(kind, "json")
@@ -268,7 +268,7 @@ test "load_json rejects malformed json and bad buffer data uris" {
       "{\"buffers\":[{\"byteLength\":1,\"uri\":\"data:text/plain,abc\"}]}",
     ),
   ) catch {
-    @moongltf.InvalidDataUri(_) => kind = "uri"
+    @moongltf.GltfError::InvalidDataUri(_) => kind = "uri"
     _ => ()
   }
   assert_eq(kind, "uri")
@@ -302,21 +302,21 @@ test "decode_image reports missing, out of range and invalid images" {
   )
   let mut kind = ""
   ignore(@moongltf.decode_image(gltf, 2)) catch {
-    @moongltf.InvalidImage(_) => kind = "range"
+    @moongltf.GltfError::InvalidImage(_) => kind = "range"
     _ => ()
   }
   assert_eq(kind, "range")
 
   kind = ""
   ignore(@moongltf.decode_image(gltf, 0)) catch {
-    @moongltf.InvalidImage(_) => kind = "raster"
+    @moongltf.GltfError::InvalidImage(_) => kind = "raster"
     _ => ()
   }
   assert_eq(kind, "raster")
 
   kind = ""
   ignore(@moongltf.decode_image(gltf, 1)) catch {
-    @moongltf.InvalidImage(_) => kind = "bounds"
+    @moongltf.GltfError::InvalidImage(_) => kind = "bounds"
     _ => ()
   }
   assert_eq(kind, "bounds")
@@ -324,7 +324,7 @@ test "decode_image reports missing, out of range and invalid images" {
   let no_payload = @moongltf.load_json("{\"images\":[{}]}")
   kind = ""
   ignore(@moongltf.decode_image(no_payload, 0)) catch {
-    @moongltf.InvalidImage(_) => kind = "empty"
+    @moongltf.GltfError::InvalidImage(_) => kind = "empty"
     _ => ()
   }
   assert_eq(kind, "empty")
@@ -407,7 +407,7 @@ test "load_glb reads json and bin chunks and applies defaults" {
 test "load_glb rejects bad framing and reports the reason" {
   let mut kind = ""
   ignore(@moongltf.load_glb(b"short"[:])) catch {
-    @moongltf.Truncated(_) => kind = "short"
+    @moongltf.GltfError::Truncated(_) => kind = "short"
     _ => ()
   }
   assert_eq(kind, "short")
@@ -415,7 +415,7 @@ test "load_glb rejects bad framing and reports the reason" {
   let bad_json = make_glb("{oops", None)
   kind = ""
   ignore(@moongltf.load_glb(bad_json[:])) catch {
-    @moongltf.MalformedJson(_) => kind = "json"
+    @moongltf.GltfError::MalformedJson(_) => kind = "json"
     _ => ()
   }
   assert_eq(kind, "json")
@@ -430,7 +430,7 @@ test "load_glb rejects bad framing and reports the reason" {
   w.write_bytesview(good[8:][:])
   let mut version_kind = ""
   ignore(@moongltf.load_glb(w.to_bytes()[:])) catch {
-    @moongltf.UnsupportedVersion(v) => version_kind = "v\{v}"
+    @moongltf.GltfError::UnsupportedVersion(v) => version_kind = "v\{v}"
     _ => ()
   }
   assert_eq(version_kind, "v3")
@@ -447,7 +447,7 @@ test "load_glb rejects bad framing and reports the reason" {
   let over = patched.to_bytes()
   kind = ""
   ignore(@moongltf.load_glb(over[:])) catch {
-    @moongltf.Truncated(_) => kind = "total"
+    @moongltf.GltfError::Truncated(_) => kind = "total"
     _ => ()
   }
   assert_eq(kind, "total")
@@ -459,7 +459,7 @@ test "load_glb rejects bad framing and reports the reason" {
   wrong_chunk.write_bytesview(good[20:][:])
   kind = ""
   ignore(@moongltf.load_glb(wrong_chunk.to_bytes()[:])) catch {
-    @moongltf.Truncated(_) => kind = "chunk"
+    @moongltf.GltfError::Truncated(_) => kind = "chunk"
     _ => ()
   }
   assert_eq(kind, "chunk")
@@ -471,7 +471,7 @@ test "load_glb rejects bad framing and reports the reason" {
   overflow_chunk.write_bytesview(good[16:][:])
   kind = ""
   ignore(@moongltf.load_glb(overflow_chunk.to_bytes()[:])) catch {
-    @moongltf.Truncated(_) => kind = "overflow"
+    @moongltf.GltfError::Truncated(_) => kind = "overflow"
     _ => ()
   }
   assert_eq(kind, "overflow")
@@ -488,7 +488,7 @@ test "load_glb rejects bad framing and reports the reason" {
   @fixed.write_u32(bin_over, 0x004E4942U, order=@fixed.Order::Little)
   kind = ""
   ignore(@moongltf.load_glb(bin_over.to_bytes()[:])) catch {
-    @moongltf.Truncated(_) => kind = "bin"
+    @moongltf.GltfError::Truncated(_) => kind = "bin"
     _ => ()
   }
   assert_eq(kind, "bin")
@@ -506,7 +506,7 @@ test "load_glb rejects bad framing and reports the reason" {
   bad_utf8.write_byte(b' ')
   kind = ""
   ignore(@moongltf.load_glb(bad_utf8.to_bytes()[:])) catch {
-    @moongltf.MalformedJson(_) => kind = "utf8"
+    @moongltf.GltfError::MalformedJson(_) => kind = "utf8"
     _ => ()
   }
   assert_eq(kind, "utf8")

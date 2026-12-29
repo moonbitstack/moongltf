@@ -1,0 +1,27 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moongltf/encode"
+
+import {
+  "moonbitstack/moongltf/spec",
+}
+
+// Values
+pub fn encode_glb(@spec.Gltf) -> Bytes
+
+pub fn encode_json(@spec.Gltf, indent? : Int32) -> String
+
+pub fn encode_meshopt_index(BytesView, Int32, Int32) -> Bytes
+
+pub fn encode_meshopt_vertex(BytesView, Int32, Int32) -> Bytes
+
+pub fn quantize_i16_snorm(ArrayView[Float]) -> Bytes
+
+pub fn quantize_u16_unorm(ArrayView[Float]) -> Bytes
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,476 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moongltf/spec"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitstack/moonknob",
+  "moonbitstack/moonmath",
+  "moonbitstack/moonvar/slice",
+  "moonbitstack/moonward",
+}
+
+// Values
+pub let limits : Limits
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror GltfError {
+  InvalidMagic(UInt32)
+  UnsupportedVersion(UInt32)
+  Truncated(String)
+  MalformedJson(String)
+  InvalidDataUri(String)
+  InvalidAccessor(String)
+  InvalidImage(String)
+  UnsupportedExtension(String)
+  Exceeded(String)
+  InvalidAsset(String)
+  PathDenied(String)
+  IoError(String)
+}
+pub fn GltfError::error_class(Self) -> @moonward.ErrorClass
+pub impl @moonward.ErrorClassified for GltfError
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Accessor {
+  buffer_view : Int32?
+  byte_offset : Int32
+  component_type : Int32
+  normalized : Bool
+  count : Int32
+  accessor_type : String
+  sparse : SparseAccessor?
+  min : Array[Double]
+  max : Array[Double]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum AlphaMode {
+  Opaque
+  Mask
+  Blend
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AnimationChannel {
+  sampler : Int32
+  target_node : Int32?
+  target_path : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AnimationClip {
+  name : String?
+  channels : Array[AnimationChannel]
+  samplers : Array[AnimationSampler]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AnimationSampler {
+  input : Int32
+  output : Int32
+  interpolation : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Anisotropy {
+  strength : Double
+  rotation : Double
+  texture : TextureInfo?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Asset {
+  version : String
+  generator : String?
+  copyright : String?
+  min_version : String?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct BasisuImage {
+  source : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct BufferView {
+  buffer : Int32
+  byte_offset : Int32
+  byte_length : Int32
+  byte_stride : Int32?
+  target : Int32?
+  meshopt : MeshoptView?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Camera {
+  name : String?
+  kind : CameraKind
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum CameraKind {
+  Perspective(PerspectiveCamera)
+  Orthographic(OrthographicCamera)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Clearcoat {
+  factor : Double
+  texture : TextureInfo?
+  roughness_factor : Double
+  roughness_texture : TextureInfo?
+  normal_texture : NormalTextureInfo?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DataUriResolver {
+}
+pub fn DataUriResolver::new() -> Self
+pub impl BufferResolver for DataUriResolver
+
+#derive(Eq, @debug.Debug)
+pub(all) struct EmissiveStrength {
+  strength : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Gltf {
+  asset : Asset
+  scene : Int32?
+  scenes : Array[Scene]
+  nodes : Array[Node]
+  meshes : Array[Mesh]
+  materials : Array[Material]
+  skins : Array[Skin]
+  animations : Array[AnimationClip]
+  cameras : Array[Camera]
+  samplers : Array[SamplerSpec]
+  textures : Array[Texture]
+  buffer_views : Array[BufferView]
+  accessors : Array[Accessor]
+  images : Array[GltfImage]
+  buffers : Array[Bytes]
+  extensions_used : Array[String]
+  extensions_required : Array[String]
+  lights : Array[PunctualLight]
+  material_variants : Array[MaterialVariant]
+  raw_extensions : Map[String, @json.Json]
+  extras : @json.Json?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct GltfImage {
+  name : String?
+  uri : String?
+  mime_type : String?
+  buffer_view : Int32?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct GpuInstancing {
+  attributes : Map[String, Int32]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Ior {
+  ior : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum LightKind {
+  Directional
+  Point
+  Spot(inner_cone_angle~ : Double, outer_cone_angle~ : Double)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Limits {
+  max_buffer_bytes : Int64
+  max_accessor_count : Int32
+  max_table_entries : Int32
+  max_node_depth : Int32
+  max_meshopt_bytes : Int64
+  max_image_dim : Int32
+}
+pub fn Limits::check_buffer_budget(Self, Int64, Int64) -> Int64 raise GltfError
+#callsite(autofill(loc))
+pub fn Limits::resolve(base? : Self, max_buffer_bytes? : Int64, max_accessor_count? : Int32, max_table_entries? : Int32, max_node_depth? : Int32, max_meshopt_bytes? : Int64, max_image_dim? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Material {
+  name : String?
+  pbr : PbrMetallicRoughness
+  double_sided : Bool
+  alpha_mode : AlphaMode
+  alpha_cutoff : Double
+  emissive_factor : Array[Double]
+  normal_texture : NormalTextureInfo?
+  occlusion_texture : OcclusionTextureInfo?
+  emissive_texture : TextureInfo?
+  ext : MaterialExtensions
+  raw_extensions : Map[String, @json.Json]
+  extras : @json.Json?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MaterialExtensions {
+  unlit : Bool
+  spec_gloss : SpecGloss?
+  clearcoat : Clearcoat?
+  transmission : Transmission?
+  ior : Ior?
+  volume : Volume?
+  sheen : Sheen?
+  emissive_strength : EmissiveStrength?
+  anisotropy : Anisotropy?
+}
+pub fn MaterialExtensions::empty() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MaterialVariant {
+  name : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MaterialVariantMapping {
+  material : Int32
+  variants : Array[Int32]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Mesh {
+  name : String?
+  primitives : Array[Primitive]
+  weights : Array[Double]
+  extras : @json.Json?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum MeshoptFilter {
+  None
+  Octahedral
+  Quaternion
+  Exponential
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum MeshoptMode {
+  Attributes
+  Triangles
+  Indices
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MeshoptView {
+  buffer : Int32
+  byte_offset : Int32
+  byte_length : Int32
+  byte_stride : Int32
+  count : Int32
+  mode : MeshoptMode
+  filter : MeshoptFilter
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MorphTarget {
+  attributes : Map[String, Int32]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Node {
+  name : String?
+  mesh : Int32?
+  skin : Int32?
+  camera : Int32?
+  children : Array[Int32]
+  translation : Array[Double]
+  rotation : Array[Double]
+  scale : Array[Double]
+  matrix : Array[Double]?
+  weights : Array[Double]
+  light : Int32?
+  gpu_instancing : GpuInstancing?
+  raw_extensions : Map[String, @json.Json]
+  extras : @json.Json?
+}
+pub fn Node::decompose_trs(Self) -> (Array[Double], Array[Double], Array[Double])
+pub fn Node::local_matrix(Self) -> @moonmath.Mat4
+
+#derive(Eq, @debug.Debug)
+pub(all) struct NormalTextureInfo {
+  index : Int32
+  tex_coord : Int32
+  scale : Double
+  transform : TextureTransform?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct OcclusionTextureInfo {
+  index : Int32
+  tex_coord : Int32
+  strength : Double
+  transform : TextureTransform?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct OrthographicCamera {
+  xmag : Double
+  ymag : Double
+  zfar : Double
+  znear : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PbrMetallicRoughness {
+  base_color_factor : Array[Double]
+  metallic_factor : Double
+  roughness_factor : Double
+  base_color_texture : Int32?
+  base_color_info : TextureInfo?
+  metallic_roughness_texture : TextureInfo?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PerspectiveCamera {
+  aspect_ratio : Double?
+  yfov : Double
+  zfar : Double?
+  znear : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Primitive {
+  attributes : Map[String, Int32]
+  indices : Int32?
+  material : Int32?
+  mode : Int32
+  targets : Array[MorphTarget]
+  variants : Array[MaterialVariantMapping]
+  extras : @json.Json?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PunctualLight {
+  name : String?
+  color : Array[Double]
+  intensity : Double
+  kind : LightKind
+  range : Double?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SamplerSpec {
+  name : String?
+  mag_filter : Int32?
+  min_filter : Int32?
+  wrap_s : Int32
+  wrap_t : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Scene {
+  name : String?
+  nodes : Array[Int32]
+  extras : @json.Json?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Sheen {
+  color_factor : Array[Double]
+  color_texture : TextureInfo?
+  roughness_factor : Double
+  roughness_texture : TextureInfo?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Skin {
+  name : String?
+  inverse_bind_matrices : Int32?
+  skeleton : Int32?
+  joints : Array[Int32]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SparseAccessor {
+  count : Int32
+  indices : SparseIndices
+  values : SparseValues
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SparseIndices {
+  buffer_view : Int32
+  byte_offset : Int32
+  component_type : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SparseValues {
+  buffer_view : Int32
+  byte_offset : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SpecGloss {
+  diffuse_factor : Array[Double]
+  diffuse_texture : TextureInfo?
+  specular_factor : Array[Double]
+  glossiness_factor : Double
+  specular_glossiness_texture : TextureInfo?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Texture {
+  name : String?
+  sampler : Int32?
+  source : Int32?
+  basisu : BasisuImage?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TextureInfo {
+  index : Int32
+  tex_coord : Int32
+  transform : TextureTransform?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TextureTransform {
+  offset : Array[Double]
+  rotation : Double
+  scale : Array[Double]
+  tex_coord : Int32?
+}
+pub fn TextureTransform::identity() -> Self
+pub fn TextureTransform::matrix(Self) -> Array[Double]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Transmission {
+  factor : Double
+  texture : TextureInfo?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Volume {
+  thickness_factor : Double
+  thickness_texture : TextureInfo?
+  attenuation_distance : Double
+  attenuation_color : Array[Double]
+}
+
+// Type aliases
+
+// Traits
+pub(open) trait BufferResolver {
+  fn resolve_bytes(Self, String) -> Bytes raise GltfError
+  fn resolve_source(Self, String) -> &@slice.ByteSource? raise GltfError = _
+}
+
+pub(open) trait ExtensionCodec {
+  fn name(Self) -> String
+  fn decode(Self, @json.Json) -> @json.Json raise GltfError
+  fn encode(Self, @json.Json) -> @json.Json raise GltfError = _
+}

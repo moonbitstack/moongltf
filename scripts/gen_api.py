@@ -167,7 +167,7 @@ def items_of(folder):
                 }
             )
             continue
-        m = re.match(r"^pub fn (\w+)(.*)$", stripped)
+        m = re.match(r"^pub (?:fn|let) (\w+)(.*)$", stripped)
         if m:
             items.append(
                 {

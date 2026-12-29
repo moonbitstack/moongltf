@@ -1,0 +1,8 @@
+import {
+  "moonbitstack/moongltf/buffer",
+  "moonbitstack/moongltf/spec",
+  "moonbitstack/moonjson",
+  "moonbitstack/moonvar/fixed",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/json",
+}

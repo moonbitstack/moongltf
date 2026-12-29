@@ -2,166 +2,196 @@
 package "moonbitstack/moongltf"
 
 import {
-  "moonbitlang/core/debug",
+  "moonbitstack/moongltf/spec",
   "moonbitstack/moonimage/raster",
   "moonbitstack/moonmath",
+  "moonbitstack/moonvar/slice",
 }
 
 // Values
-pub fn decode_image(Gltf, Int32) -> @raster.Image raise GltfError
+pub fn check_safe_uri(String) -> String raise @spec.GltfError
 
-pub fn encode_glb(Gltf) -> Bytes
+pub let chunk_bin : UInt32
 
-pub fn load_glb(BytesView) -> Gltf raise GltfError
+pub let chunk_json : UInt32
 
-pub fn load_json(String, bin_chunk? : Bytes) -> Gltf raise GltfError
+pub fn compute_normals(ArrayView[@moonmath.Vec3], ArrayView[UInt32]) -> Array[@moonmath.Vec3] raise @spec.GltfError
 
-pub fn mesh_bounds(Gltf, Int32) -> @moonmath.Aabb3 raise GltfError
+pub fn compute_tangents(ArrayView[@moonmath.Vec3], ArrayView[@moonmath.Vec3], ArrayView[@moonmath.Vec2], ArrayView[UInt32]) -> Array[@moonmath.Vec4] raise @spec.GltfError
 
-pub fn parse_data_uri(String) -> (String, Bytes) raise GltfError
+pub fn decode_image(@spec.Gltf, Int32, resolver? : &@spec.BufferResolver) -> @raster.Image raise @spec.GltfError
 
-pub fn read_accessor_f32(Gltf, Int32) -> Array[Float] raise GltfError
+pub fn decode_meshopt_index(BytesView, Int32, Int32, limits? : @spec.Limits) -> FixedArray[Byte] raise @spec.GltfError
 
-pub fn read_accessor_u16(Gltf, Int32) -> Array[Int32] raise GltfError
+pub fn decode_meshopt_vertex(BytesView, Int32, Int32, limits? : @spec.Limits) -> FixedArray[Byte] raise @spec.GltfError
 
-pub fn read_accessor_u32(Gltf, Int32) -> Array[UInt32] raise GltfError
+pub fn decode_meshopt_view(@spec.Gltf, @spec.MeshoptView, limits? : @spec.Limits) -> Bytes raise @spec.GltfError
+
+pub fn encode_glb(@spec.Gltf) -> Bytes
+
+pub fn encode_json(@spec.Gltf, indent? : Int32) -> String
+
+pub fn encode_meshopt_index(BytesView, Int32, Int32) -> Bytes
+
+pub fn encode_meshopt_vertex(BytesView, Int32, Int32) -> Bytes
+
+pub let glb_magic : UInt32
+
+pub let limits : @spec.Limits
+
+pub fn load_glb(BytesView, resolver? : &@spec.BufferResolver, limits? : @spec.Limits, codecs? : Array[&@spec.ExtensionCodec], strict? : Bool) -> @spec.Gltf raise @spec.GltfError
+
+pub fn load_json(String, bin_chunk? : Bytes, resolver? : &@spec.BufferResolver, limits? : @spec.Limits, codecs? : Array[&@spec.ExtensionCodec], strict? : Bool) -> @spec.Gltf raise @spec.GltfError
+
+pub fn mesh_bounds(@spec.Gltf, Int32) -> @moonmath.Aabb3 raise @spec.GltfError
+
+pub fn meshopt_apply_filter(FixedArray[Byte], Int32, Int32, @spec.MeshoptFilter) -> Unit raise @spec.GltfError
+
+pub fn parse_data_uri(String) -> (String, Bytes) raise @spec.GltfError
+
+pub fn quantize_i16_snorm(ArrayView[Float]) -> Bytes
+
+pub fn quantize_u16_unorm(ArrayView[Float]) -> Bytes
+
+pub fn read_accessor_f32(@spec.Gltf, Int32) -> Array[Float] raise @spec.GltfError
+
+pub fn read_accessor_mat4(@spec.Gltf, Int32) -> Array[@moonmath.Mat4] raise @spec.GltfError
+
+pub fn read_accessor_u16(@spec.Gltf, Int32) -> Array[Int32] raise @spec.GltfError
+
+pub fn read_accessor_u32(@spec.Gltf, Int32) -> Array[UInt32] raise @spec.GltfError
+
+pub fn read_accessor_vec2(@spec.Gltf, Int32) -> Array[@moonmath.Vec2] raise @spec.GltfError
+
+pub fn read_accessor_vec3(@spec.Gltf, Int32) -> Array[@moonmath.Vec3] raise @spec.GltfError
+
+pub fn read_accessor_vec4(@spec.Gltf, Int32) -> Array[@moonmath.Vec4] raise @spec.GltfError
+
+pub fn read_source_vec3(&@slice.ByteSource, Int64, Int32, byte_stride? : Int32, limits? : @spec.Limits) -> Array[@moonmath.Vec3] raise @spec.GltfError
+
+pub fn resolve_texture_bytes(@spec.Gltf, Int32, prefer_ktx2? : Bool, resolver? : &@spec.BufferResolver) -> (Int32, Bytes) raise @spec.GltfError
+
+pub fn resolve_uri_bytes(String, &@spec.BufferResolver) -> Bytes raise @spec.GltfError
+
+pub fn resolve_uri_source(String, &@spec.BufferResolver) -> &@slice.ByteSource raise @spec.GltfError
+
+pub fn sample_channel(@spec.Gltf, @spec.AnimationClip, Int32, Double) -> Array[Double] raise @spec.GltfError
+
+pub fn sample_sampler(@spec.Gltf, @spec.AnimationSampler, Double, is_rotation? : Bool) -> Array[Double] raise @spec.GltfError
 
 pub fn sample_triangle_glb() -> Bytes
 
+pub fn validate_gltf(@spec.Gltf, limits? : @spec.Limits) -> Unit raise @spec.GltfError
+
 // Errors
-#derive(Eq, @debug.Debug)
-pub(all) suberror GltfError {
-  InvalidMagic(UInt32)
-  UnsupportedVersion(UInt32)
-  Truncated(String)
-  MalformedJson(String)
-  InvalidDataUri(String)
-  InvalidAccessor(String)
-  InvalidImage(String)
-}
 
 // Types and methods
-#derive(Eq, @debug.Debug)
-pub(all) struct Accessor {
-  buffer_view : Int32?
-  byte_offset : Int32
-  component_type : Int32
-  count : Int32
-  accessor_type : String
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct AnimationChannel {
-  sampler : Int32
-  target_node : Int32?
-  target_path : String
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct AnimationClip {
-  name : String?
-  channels : Array[AnimationChannel]
-  samplers : Array[AnimationSampler]
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct AnimationSampler {
-  input : Int32
-  output : Int32
-  interpolation : String
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct Asset {
-  version : String
-  generator : String?
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct BufferView {
-  buffer : Int32
-  byte_offset : Int32
-  byte_length : Int32
-  byte_stride : Int32?
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct Gltf {
-  asset : Asset
-  scene : Int32?
-  scenes : Array[Scene]
-  nodes : Array[Node]
-  meshes : Array[Mesh]
-  materials : Array[Material]
-  skins : Array[Skin]
-  animations : Array[AnimationClip]
-  buffer_views : Array[BufferView]
-  accessors : Array[Accessor]
-  images : Array[GltfImage]
-  buffers : Array[Bytes]
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct GltfImage {
-  name : String?
-  uri : String?
-  mime_type : String?
-  buffer_view : Int32?
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct Material {
-  name : String?
-  pbr : PbrMetallicRoughness
-  double_sided : Bool
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct Mesh {
-  name : String?
-  primitives : Array[Primitive]
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct Node {
-  name : String?
-  mesh : Int32?
-  skin : Int32?
-  children : Array[Int32]
-  translation : Array[Double]
-  rotation : Array[Double]
-  scale : Array[Double]
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct PbrMetallicRoughness {
-  base_color_factor : Array[Double]
-  metallic_factor : Double
-  roughness_factor : Double
-  base_color_texture : Int32?
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct Primitive {
-  attributes : Map[String, Int32]
-  indices : Int32?
-  material : Int32?
-  mode : Int32
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct Scene {
-  name : String?
-  nodes : Array[Int32]
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct Skin {
-  name : String?
-  inverse_bind_matrices : Int32?
-  joints : Array[Int32]
-}
 
 // Type aliases
+pub using @spec {type Accessor}
+
+pub using @spec {type AlphaMode}
+
+pub using @spec {type AnimationChannel}
+
+pub using @spec {type AnimationClip}
+
+pub using @spec {type AnimationSampler}
+
+pub using @spec {type Anisotropy}
+
+pub using @spec {type Asset}
+
+pub using @spec {type BasisuImage}
+
+pub using @spec {type BufferView}
+
+pub using @spec {type Camera}
+
+pub using @spec {type CameraKind}
+
+pub using @spec {type Clearcoat}
+
+pub using @spec {type DataUriResolver}
+
+pub using @spec {type EmissiveStrength}
+
+pub using @spec {type Gltf}
+
+pub using @spec {type GltfError}
+
+pub using @spec {type GltfImage}
+
+pub using @spec {type GpuInstancing}
+
+pub using @spec {type Ior}
+
+pub using @spec {type LightKind}
+
+pub using @spec {type Limits}
+
+pub using @spec {type Material}
+
+pub using @spec {type MaterialExtensions}
+
+pub using @spec {type MaterialVariant}
+
+pub using @spec {type MaterialVariantMapping}
+
+pub using @spec {type Mesh}
+
+pub using @spec {type MeshoptFilter}
+
+pub using @spec {type MeshoptMode}
+
+pub using @spec {type MeshoptView}
+
+pub using @spec {type MorphTarget}
+
+pub using @spec {type Node}
+
+pub using @spec {type NormalTextureInfo}
+
+pub using @spec {type OcclusionTextureInfo}
+
+pub using @spec {type OrthographicCamera}
+
+pub using @spec {type PbrMetallicRoughness}
+
+pub using @spec {type PerspectiveCamera}
+
+pub using @spec {type Primitive}
+
+pub using @spec {type PunctualLight}
+
+pub using @spec {type SamplerSpec}
+
+pub using @spec {type Scene}
+
+pub using @spec {type Sheen}
+
+pub using @spec {type Skin}
+
+pub using @spec {type SparseAccessor}
+
+pub using @spec {type SparseIndices}
+
+pub using @spec {type SparseValues}
+
+pub using @spec {type SpecGloss}
+
+pub using @spec {type Texture}
+
+pub using @spec {type TextureInfo}
+
+pub using @spec {type TextureTransform}
+
+pub using @spec {type Transmission}
+
+pub using @spec {type Volume}
+
+pub using @spec {trait BufferResolver}
+
+pub using @spec {trait ExtensionCodec}
 
 // Traits

@@ -1,6 +1,6 @@
 name = "moonbitstack/moongltf"
 
-version = "0.2.2"
+version = "0.3.0"
 
 readme = "README.md"
 
@@ -17,16 +17,23 @@ keywords = [
   "animation",
   "tinygltf",
   "cgltf",
+  "meshopt",
+  "mikktspace",
+  "ktx2",
+  "quantization",
 ]
 
-description = "glTF 2.0 and GLB binary asset loader and encoder with PBR materials, skins, animations, base64/image decoding, and typed accessors."
+description = "glTF 2.0 and GLB binary asset loader and encoder with PBR materials, skins, animations, base64/image decoding, extensions, meshopt, and typed accessors."
 
 source = "src"
 
 import {
-  "moonbitstack/moonbase@0.8.0",
-  "moonbitstack/moonimage@0.4.2",
-  "moonbitstack/moonjson@0.7.0",
-  "moonbitstack/moonmath@0.5.1",
-  "moonbitstack/moonvar@0.5.0",
+  "moonbitstack/moonbase@0.9.0",
+  "moonbitstack/moonglob@0.4.0",
+  "moonbitstack/moonimage@0.5.0",
+  "moonbitstack/moonjson@0.8.0",
+  "moonbitstack/moonknob@0.5.0",
+  "moonbitstack/moonmath@0.6.0",
+  "moonbitstack/moonvar@0.6.0",
+  "moonbitstack/moonward@0.5.0",
 }

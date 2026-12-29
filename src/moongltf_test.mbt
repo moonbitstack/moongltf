@@ -34,7 +34,7 @@ test "json data uri base64, invalid magic and strided accessor" {
   let bad_glb : Bytes = b"BAD!0000000000000000"
   let mut got_invalid_magic = false
   ignore(@moongltf.load_glb(bad_glb[:])) catch {
-    @moongltf.InvalidMagic(_) => got_invalid_magic = true
+    @moongltf.GltfError::InvalidMagic(_) => got_invalid_magic = true
     _ => ()
   }
   assert_true(got_invalid_magic)

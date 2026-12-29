@@ -1,21 +1,5 @@
 ///|
-fn number_array(values : Array[Double]) -> @json.Json {
-  @json.Json::array(values.map(fn(d) { @json.Json::number(d) }))
-}
-
-///|
-fn int32_array(values : Array[Int32]) -> @json.Json {
-  @json.Json::array(values.map(fn(n) { @json.Json::number(n.to_double()) }))
-}
-
-///|
-/// Encode a parsed document as a GLB v2 container.
-///
-/// The JSON chunk carries the asset, scenes, nodes with their transforms,
-/// meshes, materials, skins, animations, bufferViews, accessors and images.
-/// The first buffer is written as the BIN chunk; any further non-empty buffers
-/// are embedded as base64 `data:` URIs so the container stays self-contained.
-pub fn encode_glb(gltf : Gltf) -> Bytes {
+fn encode_document_json(gltf : @spec.Gltf, embed_all : Bool) -> @json.Json {
   let obj : Map[String, @json.Json] = Map([])
   let asset_map : Map[String, @json.Json] = Map([])
   asset_map["version"] = @json.Json::string(gltf.asset.version)
@@ -23,10 +7,28 @@ pub fn encode_glb(gltf : Gltf) -> Bytes {
     Some(g) => asset_map["generator"] = @json.Json::string(g)
     None => ()
   }
+  match gltf.asset.copyright {
+    Some(c) => asset_map["copyright"] = @json.Json::string(c)
+    None => ()
+  }
+  match gltf.asset.min_version {
+    Some(mv) => asset_map["minVersion"] = @json.Json::string(mv)
+    None => ()
+  }
   obj["asset"] = @json.Json::object(asset_map)
   match gltf.scene {
     Some(s) => obj["scene"] = @json.Json::number(s.to_double())
     None => ()
+  }
+  if gltf.extensions_used.length() > 0 {
+    obj["extensionsUsed"] = @json.Json::array(
+      gltf.extensions_used.map(fn(s) { @json.Json::string(s) }),
+    )
+  }
+  if gltf.extensions_required.length() > 0 {
+    obj["extensionsRequired"] = @json.Json::array(
+      gltf.extensions_required.map(fn(s) { @json.Json::string(s) }),
+    )
   }
   if gltf.scenes.length() > 0 {
     obj["scenes"] = @json.Json::array(
@@ -37,6 +39,10 @@ pub fn encode_glb(gltf : Gltf) -> Bytes {
           None => ()
         }
         m["nodes"] = int32_array(s.nodes)
+        match s.extras {
+          Some(ex) => m["extras"] = ex
+          None => ()
+        }
         @json.Json::object(m)
       }),
     )
@@ -57,12 +63,69 @@ pub fn encode_glb(gltf : Gltf) -> Bytes {
           Some(sk) => m["skin"] = @json.Json::number(sk.to_double())
           None => ()
         }
+        match n.camera {
+          Some(cm) => m["camera"] = @json.Json::number(cm.to_double())
+          None => ()
+        }
         if n.children.length() > 0 {
           m["children"] = int32_array(n.children)
         }
-        m["translation"] = number_array(n.translation)
-        m["rotation"] = number_array(n.rotation)
-        m["scale"] = number_array(n.scale)
+        match n.matrix {
+          Some(mx) if mx.length() == 16 => m["matrix"] = number_array(mx)
+          _ => {
+            m["translation"] = number_array(n.translation)
+            m["rotation"] = number_array(n.rotation)
+            m["scale"] = number_array(n.scale)
+          }
+        }
+        if n.weights.length() > 0 {
+          m["weights"] = number_array(n.weights)
+        }
+        if n.raw_extensions.length() > 0 {
+          m["extensions"] = @json.Json::object(n.raw_extensions)
+        }
+        match n.extras {
+          Some(ex) => m["extras"] = ex
+          None => ()
+        }
+        @json.Json::object(m)
+      }),
+    )
+  }
+  if gltf.cameras.length() > 0 {
+    obj["cameras"] = @json.Json::array(
+      gltf.cameras.map(fn(cam) {
+        let m : Map[String, @json.Json] = Map([])
+        match cam.name {
+          Some(nm) => m["name"] = @json.Json::string(nm)
+          None => ()
+        }
+        match cam.kind {
+          @spec.Perspective(p) => {
+            m["type"] = @json.Json::string("perspective")
+            let pm : Map[String, @json.Json] = Map([])
+            pm["yfov"] = @json.Json::number(p.yfov)
+            pm["znear"] = @json.Json::number(p.znear)
+            match p.aspect_ratio {
+              Some(ar) => pm["aspectRatio"] = @json.Json::number(ar)
+              None => ()
+            }
+            match p.zfar {
+              Some(zf) => pm["zfar"] = @json.Json::number(zf)
+              None => ()
+            }
+            m["perspective"] = @json.Json::object(pm)
+          }
+          @spec.Orthographic(o) => {
+            m["type"] = @json.Json::string("orthographic")
+            let om : Map[String, @json.Json] = Map([])
+            om["xmag"] = @json.Json::number(o.xmag)
+            om["ymag"] = @json.Json::number(o.ymag)
+            om["zfar"] = @json.Json::number(o.zfar)
+            om["znear"] = @json.Json::number(o.znear)
+            m["orthographic"] = @json.Json::object(om)
+          }
+        }
         @json.Json::object(m)
       }),
     )
@@ -74,6 +137,9 @@ pub fn encode_glb(gltf : Gltf) -> Bytes {
         match mesh.name {
           Some(nm) => m["name"] = @json.Json::string(nm)
           None => ()
+        }
+        if mesh.weights.length() > 0 {
+          m["weights"] = number_array(mesh.weights)
         }
         m["primitives"] = @json.Json::array(
           mesh.primitives.map(fn(p) {
@@ -92,37 +158,35 @@ pub fn encode_glb(gltf : Gltf) -> Bytes {
               None => ()
             }
             pm["mode"] = @json.Json::number(p.mode.to_double())
+            if p.targets.length() > 0 {
+              pm["targets"] = @json.Json::array(
+                p.targets.map(fn(t) {
+                  let tm : Map[String, @json.Json] = Map([])
+                  for tk, tv in t.attributes {
+                    tm[tk] = @json.Json::number(tv.to_double())
+                  }
+                  @json.Json::object(tm)
+                }),
+              )
+            }
+            match p.extras {
+              Some(ex) => pm["extras"] = ex
+              None => ()
+            }
             @json.Json::object(pm)
           }),
         )
+        match mesh.extras {
+          Some(ex) => m["extras"] = ex
+          None => ()
+        }
         @json.Json::object(m)
       }),
     )
   }
   if gltf.materials.length() > 0 {
     obj["materials"] = @json.Json::array(
-      gltf.materials.map(fn(mat) {
-        let m : Map[String, @json.Json] = Map([])
-        match mat.name {
-          Some(nm) => m["name"] = @json.Json::string(nm)
-          None => ()
-        }
-        let pbr : Map[String, @json.Json] = Map([])
-        pbr["baseColorFactor"] = number_array(mat.pbr.base_color_factor)
-        pbr["metallicFactor"] = @json.Json::number(mat.pbr.metallic_factor)
-        pbr["roughnessFactor"] = @json.Json::number(mat.pbr.roughness_factor)
-        match mat.pbr.base_color_texture {
-          Some(tex) => {
-            let tm : Map[String, @json.Json] = Map([])
-            tm["index"] = @json.Json::number(tex.to_double())
-            pbr["baseColorTexture"] = @json.Json::object(tm)
-          }
-          None => ()
-        }
-        m["pbrMetallicRoughness"] = @json.Json::object(pbr)
-        m["doubleSided"] = @json.Json::boolean(mat.double_sided)
-        @json.Json::object(m)
-      }),
+      gltf.materials.map(encode_material_json),
     )
   }
   if gltf.skins.length() > 0 {
@@ -136,6 +200,10 @@ pub fn encode_glb(gltf : Gltf) -> Bytes {
         match sk.inverse_bind_matrices {
           Some(ibm) =>
             m["inverseBindMatrices"] = @json.Json::number(ibm.to_double())
+          None => ()
+        }
+        match sk.skeleton {
+          Some(skn) => m["skeleton"] = @json.Json::number(skn.to_double())
           None => ()
         }
         m["joints"] = int32_array(sk.joints)
@@ -178,69 +246,74 @@ pub fn encode_glb(gltf : Gltf) -> Bytes {
       }),
     )
   }
-  if gltf.buffer_views.length() > 0 {
-    obj["bufferViews"] = @json.Json::array(
-      gltf.buffer_views.map(fn(bv) {
+  if gltf.samplers.length() > 0 {
+    obj["samplers"] = @json.Json::array(
+      gltf.samplers.map(fn(sp) {
         let m : Map[String, @json.Json] = Map([])
-        m["buffer"] = @json.Json::number(bv.buffer.to_double())
-        m["byteOffset"] = @json.Json::number(bv.byte_offset.to_double())
-        m["byteLength"] = @json.Json::number(bv.byte_length.to_double())
-        match bv.byte_stride {
-          Some(st) => m["byteStride"] = @json.Json::number(st.to_double())
-          None => ()
-        }
-        @json.Json::object(m)
-      }),
-    )
-  }
-  if gltf.accessors.length() > 0 {
-    obj["accessors"] = @json.Json::array(
-      gltf.accessors.map(fn(acc) {
-        let m : Map[String, @json.Json] = Map([])
-        match acc.buffer_view {
-          Some(bv) => m["bufferView"] = @json.Json::number(bv.to_double())
-          None => ()
-        }
-        m["byteOffset"] = @json.Json::number(acc.byte_offset.to_double())
-        m["componentType"] = @json.Json::number(acc.component_type.to_double())
-        m["count"] = @json.Json::number(acc.count.to_double())
-        m["type"] = @json.Json::string(acc.accessor_type)
-        @json.Json::object(m)
-      }),
-    )
-  }
-  if gltf.images.length() > 0 {
-    obj["images"] = @json.Json::array(
-      gltf.images.map(fn(img) {
-        let m : Map[String, @json.Json] = Map([])
-        match img.name {
+        match sp.name {
           Some(nm) => m["name"] = @json.Json::string(nm)
           None => ()
         }
-        match img.uri {
-          Some(u) => m["uri"] = @json.Json::string(u)
+        match sp.mag_filter {
+          Some(v) => m["magFilter"] = @json.Json::number(v.to_double())
           None => ()
         }
-        match img.mime_type {
-          Some(mt) => m["mimeType"] = @json.Json::string(mt)
+        match sp.min_filter {
+          Some(v) => m["minFilter"] = @json.Json::number(v.to_double())
           None => ()
         }
-        match img.buffer_view {
-          Some(bv) => m["bufferView"] = @json.Json::number(bv.to_double())
+        m["wrapS"] = @json.Json::number(sp.wrap_s.to_double())
+        m["wrapT"] = @json.Json::number(sp.wrap_t.to_double())
+        @json.Json::object(m)
+      }),
+    )
+  }
+  if gltf.textures.length() > 0 {
+    obj["textures"] = @json.Json::array(
+      gltf.textures.map(fn(tx) {
+        let m : Map[String, @json.Json] = Map([])
+        match tx.name {
+          Some(nm) => m["name"] = @json.Json::string(nm)
+          None => ()
+        }
+        match tx.sampler {
+          Some(v) => m["sampler"] = @json.Json::number(v.to_double())
+          None => ()
+        }
+        match tx.source {
+          Some(v) => m["source"] = @json.Json::number(v.to_double())
+          None => ()
+        }
+        match tx.basisu {
+          Some(b) => {
+            let be : Map[String, @json.Json] = Map([])
+            be["source"] = @json.Json::number(b.source.to_double())
+            let ex : Map[String, @json.Json] = Map([])
+            ex["KHR_texture_basisu"] = @json.Json::object(be)
+            m["extensions"] = @json.Json::object(ex)
+          }
           None => ()
         }
         @json.Json::object(m)
       }),
     )
   }
-  let bin = if gltf.buffers.length() > 0 { gltf.buffers[0] } else { b"" }
+  if gltf.buffer_views.length() > 0 {
+    obj["bufferViews"] = encode_buffer_views_json(gltf.buffer_views)
+  }
+  if gltf.accessors.length() > 0 {
+    obj["accessors"] = encode_accessors_json(gltf.accessors)
+  }
+  if gltf.images.length() > 0 {
+    obj["images"] = encode_images_json(gltf.images)
+  }
   if gltf.buffers.length() > 0 {
     let buffers_json : Array[@json.Json] = []
     for i = 0; i < gltf.buffers.length(); i = i + 1 {
       let buf = gltf.buffers[i]
       let bm : Map[String, @json.Json] = Map([])
       bm["byteLength"] = @json.Json::number(buf.length().to_double())
-      if i > 0 && buf.length() > 0 {
+      if (embed_all || i > 0) && buf.length() > 0 {
         bm["uri"] = @json.Json::string(
           "data:application/octet-stream;base64," + @base64.encode(buf),
         )
@@ -249,10 +322,30 @@ pub fn encode_glb(gltf : Gltf) -> Bytes {
     }
     obj["buffers"] = @json.Json::array(buffers_json)
   }
-  let json_str = @moonjson.dumps(@json.Json::object(obj))
+  if gltf.raw_extensions.length() > 0 {
+    obj["extensions"] = @json.Json::object(gltf.raw_extensions)
+  }
+  match gltf.extras {
+    Some(ex) => obj["extras"] = ex
+    None => ()
+  }
+  @json.Json::object(obj)
+}
+
+///|
+/// Encode a document as a standalone `.gltf` JSON string (with embedded data URIs).
+pub fn encode_json(gltf : @spec.Gltf, indent~ : Int32 = 0) -> String {
+  @moonjson.dumps(encode_document_json(gltf, true), indent~)
+}
+
+///|
+/// Encode a parsed document as a GLB v2 binary container.
+pub fn encode_glb(gltf : @spec.Gltf) -> Bytes {
+  let json_str = @moonjson.dumps(encode_document_json(gltf, false))
   let json_raw = @utf8.encode(json_str)
   let json_pad = (4 - json_raw.length() % 4) % 4
   let json_chunk_len = json_raw.length() + json_pad
+  let bin = if gltf.buffers.length() > 0 { gltf.buffers[0] } else { b"" }
   let bin_pad = (4 - bin.length() % 4) % 4
   let bin_chunk_len = bin.length() + bin_pad
   let total_len = 12 +
@@ -260,7 +353,7 @@ pub fn encode_glb(gltf : Gltf) -> Bytes {
     json_chunk_len +
     (if bin.length() > 0 { 8 + bin_chunk_len } else { 0 })
   let out = Buffer()
-  @fixed.write_u32(out, glb_magic, order=@fixed.Order::Little)
+  @fixed.write_u32(out, 0x46546C67U, order=@fixed.Order::Little)
   @fixed.write_u32(out, 2U, order=@fixed.Order::Little)
   @fixed.write_u32(
     out,
@@ -272,7 +365,7 @@ pub fn encode_glb(gltf : Gltf) -> Bytes {
     json_chunk_len.reinterpret_as_uint(),
     order=@fixed.Order::Little,
   )
-  @fixed.write_u32(out, chunk_json, order=@fixed.Order::Little)
+  @fixed.write_u32(out, 0x4E4F534AU, order=@fixed.Order::Little)
   out.write_bytesview(json_raw[:])
   for _i = 0; _i < json_pad; _i = _i + 1 {
     out.write_byte(b'\x20')
@@ -283,7 +376,7 @@ pub fn encode_glb(gltf : Gltf) -> Bytes {
       bin_chunk_len.reinterpret_as_uint(),
       order=@fixed.Order::Little,
     )
-    @fixed.write_u32(out, chunk_bin, order=@fixed.Order::Little)
+    @fixed.write_u32(out, 0x004E4942U, order=@fixed.Order::Little)
     out.write_bytesview(bin[:])
     for _i = 0; _i < bin_pad; _i = _i + 1 {
       out.write_byte(b'\x00')
