@@ -145,12 +145,16 @@
     order: 2;
   }
   .asset-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     flex: 1 1 100%;
   }
   .asset-tab {
-    flex: 1 1 30%;
     min-width: 0;
     padding: 7px 8px 6px;
+  }
+  .asset-tab:nth-child(n + 3) {
+    border-top: 1px solid var(--line-strong);
   }
   .toc {
     grid-template-columns: minmax(0, 1fr);

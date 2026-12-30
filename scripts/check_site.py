@@ -109,7 +109,7 @@ def check_required_files():
     engine = ROOT / "docs/engine/moongltf.js"
     if engine.is_file():
         text = engine.read_text(encoding="utf-8", errors="replace")
-        for name in ("load_builtin", "builtin_catalog", "inspect_input"):
+        for name in ("load_builtin", "builtin_catalog", "inspect_input", "preview_texture"):
             ok(name in text, f"docs/engine/moongltf.js does not expose {name}")
     ok("docs/engine/" in read(".gitignore"), ".gitignore does not ignore docs/engine/")
     ok("src/examples/" in read(".moonignore"), ".moonignore does not ignore src/examples/")
@@ -297,7 +297,7 @@ def check_js():
         ok('../engine/moongltf.js' in text, f"{name}: does not import the compiled engine")
     for needle in ["builtin_catalog", "load_builtin", "drawWireframe"]:
         ok(needle in home, f"home.js: missing {needle}")
-    for needle in ["inspect_input", "load_builtin", "builtin_catalog", "formatJson", "drawWireframe"]:
+    for needle in ["inspect_input", "load_builtin", "builtin_catalog", "preview_texture", "formatJson", "drawWireframe"]:
         ok(needle in inspector, f"inspector.js: missing {needle}")
     ok("innerHTML" in inspector and "formatJson" in inspector, "inspector.js: raw JSON should use the highlighter")
     ok(not re.search(r"innerHTML\s*=\s*data\.", inspector), "inspector.js: raw asset data must not be injected as HTML")

@@ -1,5 +1,5 @@
 import { drawWireframe, formatJson } from "./blueprint.js";
-import { builtin_catalog, inspect_input, load_builtin } from "../engine/moongltf.js";
+import { builtin_catalog, inspect_input, load_builtin, preview_texture } from "../engine/moongltf.js";
 
 (function () {
   "use strict";
@@ -32,6 +32,7 @@ import { builtin_catalog, inspect_input, load_builtin } from "../engine/moongltf
   var state = {
     data: null,
     geometry: [],
+    previews: {},
     selectedNode: 0,
     activeClip: 0,
     activeKey: 0,
@@ -229,15 +230,150 @@ import { builtin_catalog, inspect_input, load_builtin } from "../engine/moongltf
     }
   }
 
+  function paintRgbaThumb(thumbCanvas, b64, tw, th) {
+    var w = Math.max(1, Number(tw) || 1);
+    var h = Math.max(1, Number(th) || 1);
+    thumbCanvas.width = w;
+    thumbCanvas.height = h;
+    thumbCanvas.draggable = false;
+    var ctx = thumbCanvas.getContext("2d");
+    if (!ctx) {
+      return;
+    }
+    var bin = window.atob(b64 || "");
+    var expected = w * h * 4;
+    var buf = new Uint8ClampedArray(expected);
+    var limit = Math.min(bin.length, expected);
+    for (var i = 0; i < limit; i++) {
+      buf[i] = bin.charCodeAt(i);
+    }
+    var imgData = ctx.createImageData(w, h);
+    imgData.data.set(buf);
+    ctx.putImageData(imgData, 0, 0);
+  }
+
+  function fetchTexturePreview(texIdx) {
+    var key = String(texIdx);
+    if (Object.prototype.hasOwnProperty.call(state.previews, key)) {
+      return state.previews[key];
+    }
+    var parsed;
+    try {
+      parsed = JSON.parse(preview_texture(texIdx));
+    } catch (err) {
+      parsed = {
+        ok: false,
+        supported: false,
+        texture_index: texIdx,
+        image_index: null,
+        via_basisu: false,
+        format_label: "error",
+        width: 0,
+        height: 0,
+        mip_count: 0,
+        note: err && err.message ? err.message : String(err)
+      };
+    }
+    state.previews[key] = parsed;
+    return parsed;
+  }
+
+  function renderTexturePreviewDrawer(drawer, texIdx, texEntry) {
+    drawer.textContent = "";
+    var res = fetchTexturePreview(texIdx);
+    var imgText = res.image_index === null || res.image_index === undefined
+      ? "unresolved image"
+      : "image #" + res.image_index;
+    var headLine = "Texture #" + texIdx + " → " + imgText;
+    if (res.via_basisu) {
+      headLine += " · KHR_texture_basisu";
+    }
+    if (res.ok && res.supported && res.rgba_base64) {
+      var fig = el("div", "tex-figure");
+      var frame = el("div", "tex-frame");
+      var thumb = el("canvas", "tex-canvas");
+      thumb.draggable = false;
+      thumb.setAttribute(
+        "aria-label",
+        "Decoded mip preview for texture #" + texIdx + " (" + imgText + ")"
+      );
+      paintRgbaThumb(thumb, res.rgba_base64, res.thumb_width, res.thumb_height);
+      frame.appendChild(thumb);
+
+      var meta = el("div", "tex-meta");
+      meta.appendChild(el("div", "tex-meta-head", headLine));
+      meta.appendChild(el("div", null, res.format_label || "RGBA8"));
+      var mipLine =
+        "mip " +
+        (res.mip_level || 0) +
+        " of " +
+        (res.mip_count || 1) +
+        " · " +
+        res.thumb_width +
+        "×" +
+        res.thumb_height +
+        " (" +
+        res.width +
+        "×" +
+        res.height +
+        " base)";
+      meta.appendChild(el("div", "tex-meta-sub", mipLine));
+      if (
+        res.via_basisu &&
+        texEntry &&
+        texEntry.source !== null &&
+        texEntry.source !== undefined &&
+        texEntry.source !== res.image_index
+      ) {
+        meta.appendChild(
+          el("div", "tex-meta-sub", "fallback source: image #" + texEntry.source)
+        );
+      }
+      fig.appendChild(frame);
+      fig.appendChild(meta);
+      drawer.appendChild(fig);
+    } else {
+      var fb = el("div", "tex-meta");
+      fb.appendChild(el("div", "tex-meta-head", headLine));
+      if (res.format_label && res.format_label !== "none") {
+        var spec = res.format_label;
+        if (res.width > 0 && res.height > 0) {
+          spec += " · " + res.width + "×" + res.height;
+        }
+        if (res.mip_count > 0) {
+          spec += " · " + res.mip_count + (res.mip_count === 1 ? " mip" : " mips");
+        }
+        fb.appendChild(el("div", null, spec));
+      }
+      fb.appendChild(
+        el(
+          "div",
+          "tex-meta-sub",
+          res.note || "Inline preview is unavailable for this texture format."
+        )
+      );
+      drawer.appendChild(fb);
+    }
+  }
+
   function renderMaterials(data) {
     materialsEl.textContent = "";
     var materials = data.materials || [];
+    var textures = data.textures || [];
     if (!materials.length) {
       materialsEl.appendChild(el("p", "empty-note", "This asset defines no materials."));
       return;
     }
     materials.forEach(function (mat) {
       var pbr = mat.pbr || {};
+      var hasTex = pbr.base_color_texture !== null && pbr.base_color_texture !== undefined;
+      var texIdx = hasTex ? pbr.base_color_texture : null;
+      var texEntry = hasTex && texIdx >= 0 && texIdx < textures.length ? textures[texIdx] : null;
+      var viaBasisu = Boolean(
+        texEntry && texEntry.basisu_source !== null && texEntry.basisu_source !== undefined
+      );
+      var resolvedImg = texEntry ? texEntry.resolved_image : null;
+
       var card = el("article", "mat-card");
       var head = el("div", "mat-head");
       var ball = el("div", "mat-ball");
@@ -252,8 +388,11 @@ import { builtin_catalog, inspect_input, load_builtin } from "../engine/moongltf
       var roughness = typeof pbr.roughness_factor === "number" ? pbr.roughness_factor : 1;
       flags.appendChild(el("span", "flag" + (metallic >= 0.5 ? " is-hot" : ""), metallic >= 0.5 ? "Metallic" : "Dielectric"));
       flags.appendChild(el("span", "flag", roughness >= 0.5 ? "Rough" : "Smooth"));
-      if (pbr.base_color_texture !== null && pbr.base_color_texture !== undefined) {
-        flags.appendChild(el("span", "flag is-hot", "Texture #" + pbr.base_color_texture));
+      if (hasTex) {
+        flags.appendChild(el("span", "flag is-hot", "Texture #" + texIdx));
+        if (viaBasisu) {
+          flags.appendChild(el("span", "flag", "KHR_texture_basisu"));
+        }
       }
       if (mat.doublesided) {
         flags.appendChild(el("span", "flag is-hot", "Double-sided"));
@@ -280,13 +419,52 @@ import { builtin_catalog, inspect_input, load_builtin } from "../engine/moongltf
       colorValue.appendChild(baseSwatch);
       colorValue.appendChild(document.createTextNode(" " + fmtVec(factor)));
 
+      var drawer = null;
       kv("Base color", colorValue);
       kv("Metallic", fmt(metallic));
       kv("Roughness", fmt(roughness));
-      kv("Base texture", pbr.base_color_texture === null || pbr.base_color_texture === undefined ? "none" : "#" + pbr.base_color_texture);
+      if (!hasTex) {
+        kv("Base texture", "none");
+      } else {
+        drawer = el("div", "tex-drawer");
+        drawer.hidden = true;
+        var slot = el("span", "tex-slot");
+        slot.appendChild(el("span", null, "#" + texIdx));
+        if (resolvedImg !== null && resolvedImg !== undefined) {
+          slot.appendChild(el("span", "tex-arrow", "→ image #" + resolvedImg));
+        } else {
+          slot.appendChild(el("span", "tex-arrow", "→ unmapped"));
+        }
+        if (viaBasisu) {
+          slot.appendChild(el("span", "tex-tag", "KHR_texture_basisu"));
+        }
+        var previewBtn = el("button", "tex-preview-btn", "Preview");
+        previewBtn.type = "button";
+        previewBtn.setAttribute("aria-expanded", "false");
+        previewBtn.setAttribute(
+          "aria-label",
+          "Preview base texture #" + texIdx + " for " + (mat.name || "material #" + mat.index)
+        );
+        var loadedOnce = false;
+        previewBtn.addEventListener("click", function () {
+          var open = drawer.hidden;
+          if (open && !loadedOnce) {
+            renderTexturePreviewDrawer(drawer, texIdx, texEntry);
+            loadedOnce = true;
+          }
+          drawer.hidden = !open;
+          previewBtn.setAttribute("aria-expanded", open ? "true" : "false");
+          previewBtn.textContent = open ? "Hide" : "Preview";
+        });
+        slot.appendChild(previewBtn);
+        kv("Base texture", slot);
+      }
       kv("Double-sided", mat.doublesided ? "true" : "false");
       card.appendChild(head);
       card.appendChild(table);
+      if (drawer) {
+        card.appendChild(drawer);
+      }
       materialsEl.appendChild(card);
     });
   }
@@ -652,6 +830,7 @@ import { builtin_catalog, inspect_input, load_builtin } from "../engine/moongltf
 
   function applyResult(data, elapsed, label, keepAzimuth) {
     state.data = data;
+    state.previews = {};
     state.activeClip = 0;
     state.activeKey = 0;
     if (data.ok) {

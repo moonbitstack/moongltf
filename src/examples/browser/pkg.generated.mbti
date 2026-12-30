@@ -8,6 +8,8 @@ pub fn inspect_input(String) -> String
 
 pub fn load_builtin(String) -> String
 
+pub fn preview_texture(Int32) -> String
+
 // Errors
 
 // Types and methods

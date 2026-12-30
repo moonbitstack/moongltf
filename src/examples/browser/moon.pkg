@@ -3,6 +3,9 @@
 import {
   "moonbitstack/moongltf",
   "moonbitstack/moonbase/base64",
+  "moonbitstack/moonimage",
+  "moonbitstack/moonimage/ktx2",
+  "moonbitstack/moonimage/raster",
   "moonbitstack/moonmath",
   "moonbitstack/moonvar/fixed",
   "moonbitlang/core/encoding/utf8",

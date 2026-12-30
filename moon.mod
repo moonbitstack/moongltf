@@ -30,7 +30,7 @@ source = "src"
 import {
   "moonbitstack/moonbase@0.9.0",
   "moonbitstack/moonglob@0.4.0",
-  "moonbitstack/moonimage@0.5.0",
+  "moonbitstack/moonimage@0.5.1",
   "moonbitstack/moonjson@0.8.0",
   "moonbitstack/moonknob@0.5.0",
   "moonbitstack/moonmath@0.6.0",
